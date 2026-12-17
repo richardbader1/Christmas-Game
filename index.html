@@ -344,7 +344,9 @@ const modes = {
   speed:{name:'Speed Pitch', counts:[1,1,1]},
   chaos:{name:'Chaos', counts:[2,2,2]}
 };
-const defaults = {target:5, prep:300, pitch:90, mode:'classic', content:'standard', redraw:0, overview:false, presentation:false};
+const rotations = {sequential:'Sequential', random:'Random', fixed:'Fixed Producer', manual:'Manual selection'};
+const defaults = {target:5, prep:300, pitch:90, mode:'classic', content:'standard', redraw:0, overview:false, presentation:false,
+  rotation:'sequential', host:0, initialProducer:-1};
 const gameKey = 'christmas-movie-pitch.game';
 const libraryKey = 'christmas-movie-pitch.library';
 const app = document.querySelector('#app');
@@ -425,34 +427,98 @@ function newGame(players, settings, cards) {
   const decks = Object.fromEntries(types.map(type => [type, {
     draw:shuffled(cards.filter(card => card.type === type).map(card => card.id)), discard:[]
   }]));
-  const game = {version:1,players:players.map(name => ({name,score:0})),settings,cards,decks,
-    round:1,producer:Math.floor(Math.random()*players.length)};
+  const producer = settings.initialProducer === -1 ? Math.floor(Math.random() * players.length) : settings.initialProducer;
+  const game = {version:2,players:players.map(name => ({name,score:0})),settings,cards,decks,
+    round:1,producer,producerHistory:[producer],upcomingProducer:null,hostPause:null};
   prepareRound(game);
   return game;
 }
-function nextRound(game) {
+function eligibleProducers(game) {
+  const served = game.producerHistory.length === game.players.length ? [game.producer] : game.producerHistory;
+  return game.players.map((_,index) => index).filter(index => !served.includes(index));
+}
+function automaticProducer(game) {
+  switch (game.settings.rotation) {
+    case 'sequential': return (game.producer + 1) % game.players.length;
+    case 'random': {
+      const candidates = eligibleProducers(game);
+      return candidates[Math.floor(Math.random() * candidates.length)];
+    }
+    case 'fixed': return game.producer;
+    default: return null;
+  }
+}
+function nextRound(game, selection = null) {
+  if (game.phase !== 'summary') return false;
+  const manual = game.settings.rotation === 'manual';
+  const producer = manual ? selection : game.upcomingProducer;
+  if (manual && !eligibleProducers(game).includes(producer)) return false;
+  if (game.settings.rotation === 'fixed' || game.producerHistory.length === game.players.length) game.producerHistory = [];
+  game.producerHistory.push(producer);
   for (const type of types) game.decks[type].discard.push(...writers(game).flatMap(pitch => pitch.cards[type]));
-  game.producer = (game.producer + 1) % game.players.length;
+  game.producer = producer;
+  game.upcomingProducer = null;
   game.round++;
   prepareRound(game);
+  return true;
 }
 function scoreRound(game, player) {
-  if (game.phase !== 'vote' || game.award !== null || !writers(game).some(pitch => pitch.player === player)) return;
+  if (game.phase !== 'vote' || game.hostPause !== null || game.award !== null || !writers(game).some(pitch => pitch.player === player)) return;
   game.award = player;
   game.players[player].score++;
   game.phase = game.players[player].score >= game.settings.target ? 'winner' : 'summary';
+  game.upcomingProducer = game.phase === 'summary' ? automaticProducer(game) : null;
 }
-const validSettings = value => object(value) && integer(value.target,1,25) && integer(value.prep,0,3600)
+function setHostPause(game, paused, now = Date.now()) {
+  if (paused && game.hostPause === null && !['summary','winner'].includes(game.phase)) {
+    if (game.phase === 'reveal') game.phase = 'handoff';
+    const running = game.timer?.deadline != null;
+    if (running) {
+      game.timer.left = remaining(game.timer,now);
+      game.timer.deadline = null;
+    }
+    game.hostPause = {resumeTimer:running};
+  } else if (!paused && game.hostPause !== null) {
+    if (game.hostPause.resumeTimer) game.timer.deadline = now + game.timer.left;
+    game.hostPause = null;
+  }
+}
+const validSettings = (value,playerCount) => object(value) && integer(value.target,1,25) && integer(value.prep,0,3600)
   && integer(value.pitch,0,1800) && integer(value.redraw,0,3) && own(modes,value.mode)
-  && ['standard','family'].includes(value.content) && typeof value.overview === 'boolean' && typeof value.presentation === 'boolean';
+  && ['standard','family'].includes(value.content) && typeof value.overview === 'boolean' && typeof value.presentation === 'boolean'
+  && own(rotations,value.rotation) && integer(value.host,0,playerCount - 1) && integer(value.initialProducer,-1,playerCount - 1);
+function migrateSave(game) {
+  if (!object(game) || game.version !== 1) return game;
+  const count = game.players?.length;
+  if (!integer(count,3,12) || !integer(game.round,1,300) || !integer(game.producer,0,count - 1) || !object(game.settings)) return null;
+  const served = (game.round - 1) % count;
+  return {...game,version:2,settings:{...game.settings,rotation:'sequential',host:0,initialProducer:-1},
+    producerHistory:Array.from({length:served + 1},(_,index) => (game.producer + count - served + index) % count),
+    upcomingProducer:game.phase === 'summary' ? (game.producer + 1) % count : null,hostPause:null};
+}
+function validRotation(game) {
+  const count = game.players.length;
+  const rotation = game.settings.rotation;
+  const history = game.producerHistory;
+  const length = rotation === 'fixed' ? 1 : (game.round - 1) % count + 1;
+  if (!Array.isArray(history) || history.length !== length || new Set(history).size !== length
+      || !history.every(index => integer(index,0,count - 1)) || history.at(-1) !== game.producer) return false;
+  if (rotation === 'sequential' && !history.every((index,i) => i === 0 || index === (history[i-1] + 1) % count)) return false;
+  if (game.phase !== 'summary' || rotation === 'manual') return game.upcomingProducer === null;
+  if (rotation === 'random') return eligibleProducers(game).includes(game.upcomingProducer);
+  return game.upcomingProducer === automaticProducer(game);
+}
 function validSave(game) {
-  if (!object(game) || game.version !== 1 || !validSettings(game.settings) || !Array.isArray(game.players)
-      || !integer(game.players.length,3,12) || !game.players.every(player => object(player) && textWithin(player.name,30)
+  if (!object(game) || game.version !== 2 || !Array.isArray(game.players)
+      || !integer(game.players.length,3,12) || !validSettings(game.settings,game.players.length)
+      || !game.players.every(player => object(player) && textWithin(player.name,30)
         && player.name.trim() === player.name && player.name && integer(player.score,0,game.settings.target))) return false;
   if (new Set(game.players.map(player => nameKey(player.name))).size !== game.players.length
       || !integer(game.producer,0,game.players.length - 1) || !integer(game.round,1,300)
       || !['handoff','reveal','prep','pitch','vote','summary','winner'].includes(game.phase)
       || typeof game.twist !== 'boolean' || (game.twist && game.settings.mode !== 'twist')) return false;
+  if (!validRotation(game) || (game.hostPause !== null && (!object(game.hostPause) || typeof game.hostPause.resumeTimer !== 'boolean'
+      || ['reveal','summary','winner'].includes(game.phase)))) return false;
   const awarded = ['summary','winner'].includes(game.phase);
   if (awarded ? (!integer(game.award,0,game.players.length - 1) || game.award === game.producer) : game.award !== null) return false;
   if (game.players.reduce((sum,player) => sum + player.score,0) !== game.round - 1 + Number(awarded)) return false;
@@ -471,13 +537,13 @@ function validSave(game) {
     const ids = new Set(game.cards.filter(card => card.type === type).map(card => card.id));
     if (all.length !== ids.size || new Set(all).size !== ids.size || !all.every(id => ids.has(id))) return false;
   }
-  if (!['prep','pitch'].includes(game.phase)) return game.timer === null;
+  if (!['prep','pitch'].includes(game.phase)) return game.timer === null && !game.hostPause?.resumeTimer;
   const seconds = game.phase === 'pitch' ? game.settings.pitch : game.settings.mode === 'speed' ? 30 : game.settings.prep;
   const timer = game.timer;
   return object(timer) && timer.duration === seconds * 1000 && integer(timer.left,0,timer.duration)
-    && (timer.deadline === null || integer(timer.deadline,0,Number.MAX_SAFE_INTEGER));
+    && (timer.deadline === null || (game.hostPause === null && integer(timer.deadline,0,Number.MAX_SAFE_INTEGER)));
 }
-let game = read(gameKey);
+let game = migrateSave(read(gameKey));
 if (!validSave(game)) game = null;
 // A reload returns a privately revealed prompt to its pass screen.
 if (game?.phase === 'reveal') game.phase = 'handoff';
@@ -500,7 +566,7 @@ function homeView() {
     <p class="eyebrow">The holiday party game</p>
     <h1 id="home-title" tabindex="-1">Christmas<em>Movie Pitch</em></h1>
     <p>Cast a star, spin a festive story, and pitch the Christmas movie only you could make.</p>
-    <div class="actions">${btn('New Game <span aria-hidden="true">→</span>','new','primary')}${game ? btn('Resume Game','resume') : btn('How to Play','rules')}</div>
+    <div class="actions">${btn('Create Local Game <span aria-hidden="true">→</span>','new','primary')}${game ? btn('Resume Game','resume') : ''}${btn('How to Play','rules')}</div>
     <div class="hero-meta"><span>3–12 players</span><span>Pass and play</span></div>
   </div><div class="art" aria-hidden="true"><div class="orbit"></div><span class="art-star">✧</span><span class="art-star other">✦</span>
     <div class="ticket two">ADMIT ONE</div><div class="ticket one">HOLIDAY SHOW</div>
@@ -515,22 +581,28 @@ function homeView() {
 }
 function rulesView() {
   return section('How to play','Invent a Christmas movie and sell the room on it.',`<div class="panel"><ol class="rules">
-    <li>One player is the producer. Everyone else is a screenwriter.</li>
+    <li>The Host sets up the game and manages the shared device. One player is the Producer. Everyone else is a screenwriter.</li>
     <li>Pass the device around. Each screenwriter privately reveals their cards and can jot them down before passing.</li>
     <li>Start the shared prep timer. Find a way to combine all your cards into one movie. In Plot Twist, everyone gets another premise halfway through prep.</li>
     <li>Take turns pitching aloud. The producer starts the pitch timer when each writer is ready. You can skip either timer.</li>
-    <li>The producer greenlights one screenwriter’s pitch for one point. Pass the producer role clockwise for the next round. The first player to the target score wins.</li>
+    <li>The Producer greenlights one screenwriter’s pitch for one point. Follow the chosen Producer rotation to start the next round. The first player to the target score wins.</li>
   </ol><p class="muted">Family games exclude Slasher Horror, R-rated Comedy, and cards marked for exclusion. Actors appear as fictional casting choices.</p></div>
-  <div class="actions">${btn('Back','back')}${btn('New Game','new','primary')}</div>`,'Rules');
+  <div class="actions">${btn('Back','back')}${btn('Create Local Game','new','primary')}</div>`,'Rules');
 }
 function setupView() {
   const s = setup.settings;
   const number = (key,label,min,max) => `<label class="field">${label}<input type="number" name="${key}" value="${s[key]}" min="${min}" max="${max}" required></label>`;
   const options = (values,selected) => Object.entries(values).map(([value,label]) => `<option value="${value}" ${value === selected ? 'selected' : ''}>${label}</option>`).join('');
-  return section('Set up your game','Seat players in producer rotation order. The first producer is chosen at random.',`<form id="setup-form">
+  const players = Object.fromEntries(setup.names.map((name,index) => [index,escape(name.trim() || `Player ${index + 1}`)]));
+  return section('Set up your game','Add everyone who will play on this device. Sequential rotation follows the order below.',`<form id="setup-form">
   <div class="panel"><h2>Players</h2><div class="fields">${setup.names.map((name,index) => `<label class="field">Player ${index+1}<input name="player" maxlength="30" required value="${escape(name)}" autocomplete="off"></label>`).join('')}</div>
   <div class="actions" style="margin-top:14px">${btn('+ Add player','add-player','','id="add-player" ' + (setup.names.length === 12 ? 'disabled' : ''))}
   ${btn('Remove last player','remove-player','','id="remove-player" ' + (setup.names.length === 3 ? 'disabled' : ''))}</div></div>
+  <div class="panel"><h2>Roles</h2><div class="settings-grid">
+    <label class="field">Host<select name="host">${options(players,String(s.host))}</select></label>
+    <label class="field">First Producer<select name="initialProducer"><option value="-1" ${s.initialProducer === -1 ? 'selected' : ''}>Random player</option>${options(players,String(s.initialProducer))}</select></label>
+    <label class="field">Producer rotation<select name="rotation">${options(rotations,s.rotation)}</select></label>
+  </div><p class="muted" id="rotation-info"></p></div>
   <div class="panel"><h2>Game settings</h2><div class="settings-grid">
     <label class="field">Game mode<select name="mode">${options(Object.fromEntries(Object.entries(modes).map(([key,mode]) => [key,mode.name])),s.mode)}</select></label>
     <label class="field">Content<select name="content">${options({standard:'Standard',family:'Family'},s.content)}</select></label>
@@ -540,7 +612,7 @@ function setupView() {
     <p class="muted" id="mode-info"></p>
     <label class="check"><input type="checkbox" name="overview" ${s.overview ? 'checked' : ''}> Show everyone’s prompts during prep</label>
     <label class="check"><input type="checkbox" name="presentation" ${s.presentation ? 'checked' : ''}> Large-screen presentation</label>
-  </div><p class="error" id="setup-error" role="alert"></p><div class="actions"><button class="btn primary">Start Game <span aria-hidden="true">→</span></button>${btn('Back','back')}</div></form>`,'New game');
+  </div><p class="error" id="setup-error" role="alert"></p><div class="actions"><button class="btn primary">Start Game <span aria-hidden="true">→</span></button>${btn('Back','back')}</div></form>`,'Local multiplayer');
 }
 function cardView(card,extras='') {
   if (!card) return '<article class="card empty"><strong>Card unavailable</strong></article>';
@@ -557,9 +629,11 @@ function promptView(pitch) {
   }).join('')}</div>`;
 }
 function scoreboard() {
-  return `<section class="panel"><h2>Scoreboard</h2><ul class="scores">${game.players.map((player,index) => `<li>
-    <span>${playerName(index)}${index === game.producer ? ' <small class="muted">· Producer</small>' : ''}</span>
-    <span class="score">${player.score} ${player.score === 1 ? 'point' : 'points'}</span></li>`).join('')}</ul></section>`;
+  return `<section class="panel"><h2>Scoreboard</h2><ul class="scores">${game.players.map((player,index) => {
+    const role = index === game.producer ? 'Producer' : 'Screenwriter';
+    return `<li><span>${playerName(index)} <small class="muted">· ${index === game.settings.host ? 'Host · ' : ''}${role}</small></span>
+      <span class="score">${player.score} ${player.score === 1 ? 'point' : 'points'}</span></li>`;
+  }).join('')}</ul></section>`;
 }
 const timeText = milliseconds => {
   const seconds = Math.ceil(milliseconds / 1000);
@@ -576,6 +650,9 @@ function gameView() {
   const phase = game.phase;
   const caption = `Round ${game.round} · Producer ${escape(producer())}`;
   const panel = body => `<div class="panel">${body}</div>`;
+  const host = playerName(game.settings.host);
+  if (game.hostPause !== null) return section('Game paused',`${host}, resume when everyone is ready.`,
+    panel(`<div class="actions">${btn('Resume play','host-resume','primary')}${btn('Exit game','exit')}</div>`),caption,true);
   let heading, instructions, body;
   if (phase === 'handoff') {
     heading = `Pass to ${playerName(pitch.player)}`;
@@ -591,7 +668,7 @@ function gameView() {
       ${btn(`Redraw one (${game.settings.redraw - pitch.redraws} left)`,'redraw')}` : ''}</div>`);
   } else if (phase === 'prep') {
     heading = 'Prepare your movie';
-    instructions = 'Start the shared clock when everyone is ready. The producer can keep time.';
+    instructions = `Pass the device to ${escape(producer())}, the Producer. Start the shared clock when everyone is ready.`;
     const twist = game.settings.mode === 'twist';
     body = panel(`${timerView()}${twist ? `<hr><p>${game.twist ? 'The plot twist has been revealed.' : 'Plot Twist adds one premise for each writer halfway through prep.'}</p>
       ${game.twist ? '' : btn('Reveal plot twist','twist','','id="twist-button" hidden')}` : ''}
@@ -614,13 +691,21 @@ function gameView() {
     const winner = phase === 'winner';
     heading = winner ? `${playerName(game.award)} wins!` : `${playerName(game.award)} gets greenlit`;
     instructions = 'The producer has awarded one point.';
-    body = scoreboard() + `<div class="actions">${winner ? btn('Play again','replay','primary') : btn('Next round →','next-round','primary')}
-      ${winner ? btn('Home','exit') : ''}</div>`;
+    body = scoreboard();
+    if (winner) body += `<div class="actions">${btn('Play again','replay','primary')}${btn('Home','exit')}</div>`;
+    else if (game.settings.rotation === 'manual') body += panel(`<form id="producer-form">
+      <p>${host}, choose the Producer for the next round.</p>
+      <label class="field">Next Producer<select name="producer" required><option value="">Select a player</option>
+      ${eligibleProducers(game).map(index => `<option value="${index}">${playerName(index)}</option>`).join('')}</select></label>
+      <p class="error" id="producer-error" role="alert"></p><button class="btn primary">Start next round</button>
+    </form>`);
+    else body += panel(`<p><strong>Next Producer</strong> · ${playerName(game.upcomingProducer)}</p>${btn('Next round →','next-round','primary')}`);
   }
+  const roundActive = !['summary','winner'].includes(phase);
   return section(heading,instructions,`${body}${saveFailed ? '<p class="error">Browser storage is unavailable. This game is playable until you close or reload the page.</p>' : ''}
-    <details class="panel" style="margin-top:18px"><summary>Game options</summary>
-    ${['summary','winner'].includes(phase) ? '' : scoreboard()}
-    <div class="actions" style="margin-top:12px">${btn('Restart game','restart')}${btn('Exit game','exit')}</div></details>`,caption,true);
+    <details class="panel" style="margin-top:18px"><summary>Host controls · ${host}</summary>
+    ${roundActive ? scoreboard() : ''}
+    <div class="actions" style="margin-top:12px">${roundActive ? btn('Pause game','host-pause') : ''}${btn('Restart game','restart')}${btn('Exit game','exit')}</div></details>`,caption,true);
 }
 function libraryResults() {
   const cards = libraryCards();
@@ -655,6 +740,12 @@ function modeInfo() {
     speed:'Prep is fixed at 30 seconds.',
     chaos:'Two actors, two premises, and two genres per writer.'
   }[mode];
+  document.querySelector('#rotation-info').textContent = {
+    sequential:'The Producer role follows the player order above.',
+    random:'Players are drawn at random, once each before a new rotation begins.',
+    fixed:'The first Producer keeps the role for the whole game.',
+    manual:'The Host chooses each next Producer. Everyone gets a turn before the rotation starts over.'
+  }[form.elements.rotation.value];
 }
 function render(focus = true) {
   document.body.classList.toggle('presentation',view === 'game' && game.settings.presentation);
@@ -803,6 +894,8 @@ document.addEventListener('click',event => {
     getSetup();
     if (act === 'add-player' && setup.names.length < 12) setup.names.push('');
     if (act === 'remove-player' && setup.names.length > 3) setup.names.pop();
+    if (setup.settings.host >= setup.names.length) setup.settings.host = defaults.host;
+    if (setup.settings.initialProducer >= setup.names.length) setup.settings.initialProducer = defaults.initialProducer;
     render(false);
     const inputs = app.querySelectorAll('[name="player"]');
     inputs[inputs.length - 1].focus();
@@ -856,6 +949,13 @@ document.addEventListener('click',event => {
     else confirmAction('Exit game?','This will clear your saved game and return you home.','Exit game',exit);
     return;
   }
+  if (act === 'host-pause' || act === 'host-resume') {
+    setHostPause(game,act === 'host-pause');
+    persist();
+    render();
+    return;
+  }
+  if (game.hostPause !== null) return;
   if (act === 'replay' && phase === 'winner') {
     launch(game.players.map(player => player.name),game.settings,game.cards);
     return;
@@ -913,8 +1013,9 @@ document.addEventListener('click',event => {
   } else if (act === 'next-pitch' && phase === 'pitch') {
     if (game.cursor + 1 < writers(game).length) { game.cursor++; beginPitch(); }
     else { game.phase = 'vote'; game.timer = null; }
-  } else if (act === 'next-round' && phase === 'summary') nextRound(game);
-  else return;
+  } else if (act === 'next-round') {
+    if (!nextRound(game)) return;
+  } else return;
   persist();
   render();
 });
@@ -930,7 +1031,7 @@ document.addEventListener('submit',event => {
     }
     const settings = {...setup.settings};
     if (settings.mode === 'speed' && !integer(settings.prep,0,3600)) settings.prep = defaults.prep;
-    if (!validSettings(settings)) {
+    if (!validSettings(settings,names.length)) {
       document.querySelector('#setup-error').textContent = 'Check the game settings and try again.';
       return;
     }
@@ -940,8 +1041,20 @@ document.addEventListener('submit',event => {
   } else if (form.id === 'vote-form') {
     event.preventDefault();
     const choice = new FormData(form).get('winner');
-    if (choice === null) return;
-    scoreRound(game,Number(choice));
+    const player = choice === null ? -1 : Number(choice);
+    if (!writers(game).some(pitch => pitch.player === player)) return;
+    confirmAction('Greenlight this pitch?',`Award one point to ${playerName(player)}?`,'Award greenlight',() => {
+      scoreRound(game,player);
+      persist();
+      render();
+    });
+  } else if (form.id === 'producer-form') {
+    event.preventDefault();
+    const choice = new FormData(form).get('producer');
+    if (!choice || !nextRound(game,Number(choice))) {
+      document.querySelector('#producer-error').textContent = 'Choose an eligible Producer.';
+      return;
+    }
     persist();
     render();
   } else if (form.id === 'card-form') {
@@ -960,7 +1073,7 @@ document.addEventListener('submit',event => {
   }
 });
 document.addEventListener('change',event => {
-  if (event.target.name === 'mode') modeInfo();
+  if (event.target.name === 'mode' || event.target.name === 'rotation') modeInfo();
   if (event.target.id === 'library-type') {
     libraryFilter.type = event.target.value;
     document.querySelector('#library-results').innerHTML = libraryResults();
@@ -968,6 +1081,13 @@ document.addEventListener('change',event => {
   if (event.target.id === 'library-file') importLibrary(event.target.files[0]);
 });
 document.addEventListener('input',event => {
+  if (event.target.name === 'player' && event.target.form?.id === 'setup-form') {
+    const form = event.target.form;
+    const index = Array.from(form.querySelectorAll('[name="player"]')).indexOf(event.target);
+    for (const select of [form.elements.host,form.elements.initialProducer]) {
+      select.querySelector(`option[value="${index}"]`).textContent = event.target.value.trim() || `Player ${index + 1}`;
+    }
+  }
   if (event.target.id === 'library-search') {
     libraryFilter.text = event.target.value;
     document.querySelector('#library-results').innerHTML = libraryResults();
