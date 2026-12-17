@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0d211b">
+<title>Christmas Movie Pitch</title>
+<style>
+:root {
+  color-scheme: dark;
+  --night:#0d211b; --green:#153d32; --cream:#fff6e5; --gold:#d9af61;
+  --red:#a83242; --ink:#20252b; --mute:#bbcbc0; --line:#a5c0a333;
+  --serif: Georgia, 'Times New Roman', serif;
+  font-family: system-ui, sans-serif; color:var(--cream); background:var(--night);
+}
+* {box-sizing:border-box}
+body {margin:0; min-width:280px; min-height:100vh; background:radial-gradient(ellipse at 65% 0%, #19352b, transparent 65%), var(--night)}
+button,input,select,textarea {font:inherit}
+button {cursor:pointer}
+button:disabled {cursor:default; opacity:.52}
+button,summary,.choice {touch-action:manipulation}
+a {color:inherit}
+:focus-visible {outline:3px solid #f6cf81; outline-offset:4px}
+.site-header {border-bottom:1px solid var(--line)}
+.bar,main,footer {width:min(1180px, calc(100% - 64px)); margin-inline:auto}
+.bar {min-height:77px; display:flex; justify-content:space-between; align-items:center; gap:16px}
+.brand,.nav button,.link {background:none; border:0; color:inherit}
+.brand {display:flex; align-items:center; gap:11px; padding:0; text-align:left; font:700 20px var(--serif)}
+.brand-icon {display:grid; place-items:center; width:35px; height:35px; border:1px solid #d9af6170; border-radius:8px; color:var(--gold); font:22px var(--serif)}
+.nav {display:flex; gap:8px; align-items:center}
+.nav button,.link {padding:8px 11px; border-radius:6px; font-size:.88rem; color:var(--mute)}
+.nav button:hover,.link:hover {color:var(--cream); background:#ffffff0d}
+main {padding-block:36px 46px}
+.hero {position:relative; isolation:isolate; overflow:hidden; display:grid; grid-template-columns:1.14fr 1fr; align-items:center; min-height:489px; padding:56px; border:1px solid #64837161; border-radius:22px; background:radial-gradient(ellipse at 79% 40%, #2a4c3b 0%, #17372c 40%, #112b23 77%); box-shadow:0 22px 60px #06120d55}
+.hero::before {content:''; position:absolute; inset:10px; border:1px solid #edc48022; border-radius:15px; pointer-events:none; z-index:-1}
+.hero::after {content:''; position:absolute; inset:0; opacity:.22; z-index:-2; background-image:radial-gradient(#fff9df 0.65px, transparent 0.85px); background-size:8px 8px; mask-image:linear-gradient(105deg,transparent 25%, black 95%)}
+.eyebrow {margin:0 0 13px; color:#ebc77e; font-size:.72rem; font-weight:800; letter-spacing:.2em; text-transform:uppercase}
+.hero h1 {font:700 clamp(3.4rem,7vw,6.1rem)/.93 var(--serif); letter-spacing:-.067em; margin:0}
+.hero h1 em {display:block; color:#f2cc83; font-weight:400; letter-spacing:-.075em}
+.hero p:not(.eyebrow) {color:#d0ddd3; max-width:420px; line-height:1.65; margin:23px 0 26px}
+.actions {display:flex; gap:10px; flex-wrap:wrap; align-items:center}
+.btn {display:inline-flex; justify-content:center; align-items:center; gap:8px; min-height:44px; border-radius:8px; border:1px solid var(--line); color:var(--cream); background:#ffffff08; padding:10px 17px; font-weight:700; text-decoration:none}
+.btn:hover:not(:disabled) {background:#ffffff18}
+.btn.primary {color:#251c10; background:#edc67e; border-color:#edc67e}
+.btn.primary:hover:not(:disabled) {background:#ffda97}
+.btn.danger {background:#8e283a; border-color:#ba5161}
+.hero-meta {display:flex; gap:12px; margin-top:24px; color:var(--mute); font-size:.77rem}
+.hero-meta span+span::before {content:'✦'; margin-right:12px; color:var(--gold)}
+.art {position:relative; align-self:stretch; display:grid; place-items:center; min-height:300px; pointer-events:none}
+.orbit {position:absolute; width:89%; max-width:390px; aspect-ratio:1; border-radius:50%; border:1px solid #d9af6140; box-shadow:0 0 0 20px #d9af610c,0 0 0 42px #d9af6108; background:radial-gradient(circle,#bca56428,transparent 70%)}
+.orbit::before,.orbit::after {position:absolute; content:'✦'; color:#f6d595; font-size:29px}
+.orbit::before {top:10%; right:8%}
+.orbit::after {bottom:12%; left:5%; font-size:18px}
+.art-star {position:absolute; color:#eac67c; top:10%; left:17%; font-size:22px}
+.art-star.other {inset:auto 6% 17% auto; font-size:33px}
+.ticket {position:absolute; width:48%; height:25%; border:1px solid #f6dd9b; background:repeating-linear-gradient(90deg,#fae1aa,#fae1aa 4px,#efd39c 5px,#efd39c 6px); border-radius:8px; color:#5a3b20; display:grid; place-items:center; box-shadow:1px 8px 18px #08171070; font:700 clamp(.68rem,1.4vw,1rem) var(--serif); letter-spacing:.15em}
+.ticket::after {content:''; position:absolute; inset:7px; border:1px dashed #79532b91; border-radius:4px}
+.ticket.one {bottom:13%; right:3%; transform:rotate(-13deg)}
+.ticket.two {top:19%; left:3%; transform:rotate(-22deg)}
+.clapper {position:relative; width:69%; max-width:306px; transform:rotate(10deg); filter:drop-shadow(9px 20px 14px #081610aa)}
+.hinge,.stripe {height:29px; border:1px solid #e7ba6e; background:repeating-linear-gradient(-43deg,#e6bc75 0 20px,#56333a 21px 40px); border-radius:4px}
+.hinge {transform:rotate(-16deg); transform-origin:7% 100%; margin-bottom:4px}
+.slate {display:grid; justify-items:center; align-content:center; min-height:155px; aspect-ratio:1.42; padding:15px 8px; border:1px solid #ddaa70; border-radius:0 0 10px 10px; background:radial-gradient(ellipse at 48% 0%,#b54b54,#702735 79%); text-align:center; box-shadow:inset 0 0 0 6px #6b253771}
+.slate strong {font:700 clamp(1.25rem,3.1vw,2.55rem)/.95 var(--serif); color:#fff0cb}
+.slate small {font-size:.6rem; color:#ffdda0; letter-spacing:.24em; margin-top:11px; font-weight:800}
+.slate-mark {font-size:25px; color:#f1cc83; line-height:1; margin-bottom:8px}
+.steps {margin-top:34px}
+.section-head {display:flex; align-items:end; justify-content:space-between; gap:12px; margin-bottom:14px}
+h2,h3 {font-family:var(--serif)}
+.section-head h2 {margin:0; font-size:1.65rem}
+.step-grid,.card-grid,.settings-grid {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px}
+.step {border:1px solid var(--line); border-radius:12px; background:#ffffff03; padding:19px; display:flex; gap:14px}
+.step .icon {flex:none; display:grid; place-items:center; width:39px; height:39px; border-radius:8px; background:#dec17e16; color:#f0ca83; font-size:18px}
+.step h3 {margin:0 0 4px; font-size:1.2rem}
+.step p,.muted {color:var(--mute)}
+.step p {margin:0; font-size:.88rem; line-height:1.5}
+footer {display:flex; justify-content:space-between; gap:12px; border-top:1px solid var(--line); padding-block:19px; font-size:.76rem; color:var(--mute)}
+.screen {max-width:850px; margin:auto}
+.screen.wide {max-width:1100px}
+.screen-head {margin-bottom:24px}
+.screen h1 {font:700 clamp(2.3rem,6vw,4.35rem)/1.03 var(--serif); margin:0 0 10px; letter-spacing:-.045em; overflow-wrap:anywhere}
+.screen-head p:not(.eyebrow),.panel p {line-height:1.55; overflow-wrap:anywhere}
+.screen-head p:last-child {margin-bottom:0}
+.panel {padding:clamp(16px,3vw,29px); background:#17352b; border:1px solid var(--line); border-radius:15px; margin-bottom:15px}
+.panel h2:first-child,.panel h3:first-child {margin-top:0}
+.panel hr {border:0; border-top:1px solid var(--line); margin:20px 0}
+.fields {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px}
+.field {display:grid; align-content:start; gap:6px; font-size:.88rem; font-weight:650}
+input:not([type=checkbox]):not([type=radio]),select,textarea {width:100%; min-width:0; border:1px solid #a5c0a36a; background:#10271f; color:var(--cream); border-radius:7px; padding:9px 11px}
+textarea {min-height:75px; resize:vertical}
+.settings-grid {margin-bottom:14px}
+.check {display:flex; align-items:center; gap:8px; margin:9px 0}
+.check input {accent-color:var(--gold); width:17px; height:17px}
+.error {color:#ffb8bb; font-weight:650}
+.error:empty {display:none}
+.card {min-height:158px; display:flex; flex-direction:column; gap:11px; padding:17px; border-radius:11px; border:1px solid #ffffff4a; box-shadow:inset 0 0 0 4px #00000014; overflow-wrap:anywhere; animation:reveal .23s ease-out}
+.card.actor {background:#a83242}
+.card.action {background:#205345}
+.card.genre {background:#d9af61; color:#231b10}
+.card-type {font-size:.72rem; font-weight:850; letter-spacing:.12em; text-transform:uppercase}
+.card strong {font:700 clamp(1.2rem,2.6vw,1.6rem)/1.12 var(--serif); margin-block:auto}
+.card small {font-size:.75rem}
+.card[aria-disabled=true] {filter:grayscale(.75)}
+.card.empty {border-style:dashed; background:#ffffff08; box-shadow:none}
+.panel .card-grid {margin-block:12px}
+.timer {font-size:clamp(3.2rem,10vw,7rem); font-variant-numeric:tabular-nums; color:#f2cc83; line-height:1; font-weight:750; margin:10px 0 16px}
+.pitch-layout {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:18px; align-items:start}
+.pitch-layout .timer {font-size:clamp(2.75rem,8vw,5rem)}
+.pitch-layout .card-grid {margin:0}
+.pitch-next {margin-top:16px; justify-content:flex-end}
+.scores,.choices,.rules {display:grid; gap:9px; margin:0; padding:0}
+.scores {list-style:none; overflow-wrap:anywhere}
+.scores li,.choice {display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding:12px 14px; border:1px solid var(--line); border-radius:8px}
+.choice {display:grid; grid-template-columns:auto minmax(0,1fr); min-height:48px; justify-content:stretch; overflow-wrap:anywhere; cursor:pointer}
+.choice input {width:19px; height:19px; margin:0; accent-color:var(--gold)}
+.score {color:#f2cc83; font-weight:800}
+.choices {margin-bottom:16px}
+.rules {padding-left:1.5em; line-height:1.6}
+.library-controls {display:grid; grid-template-columns:2fr 1fr; gap:12px; margin-bottom:14px}
+.library-meta {margin:14px 0; font-size:.88rem}
+.library-cards .card {min-height:163px}
+.mini-actions {display:flex; gap:6px; flex-wrap:wrap}
+.mini-actions button {background:#0002; border:1px solid currentColor; border-radius:5px; color:inherit; font-size:.73rem; padding:3px 6px}
+.presentation .screen {max-width:1100px}
+.presentation .card {min-height:225px}
+.presentation .card strong {font-size:clamp(1.5rem,4vw,2.45rem)}
+dialog {width:min(485px,calc(100% - 28px)); background:#19382d; color:var(--cream); border:1px solid #a5c0a36a; border-radius:14px; padding:25px}
+dialog::backdrop {background:#08120de0}
+dialog h2 {margin-top:0}
+[hidden] {display:none!important}
+@keyframes reveal {from {opacity:0; transform:translateY(5px)} to {opacity:1; transform:none}}
+@media(max-width:850px) {.hero {padding:38px; min-height:425px}.bar,main,footer {width:calc(100% - 40px)}.step {padding:13px; gap:9px}}
+@media(max-width:650px) {.bar,main,footer {width:calc(100% - 26px)}.bar {min-height:61px}.brand {font-size:.96rem}.brand-icon {width:27px;height:27px;font-size:16px}.nav {gap:0}.nav button {padding:8px 5px;font-size:.75rem}main {padding-top:20px}.hero {grid-template-columns:1fr; padding:29px 24px 19px}.art {min-height:235px; max-width:340px;width:100%;margin:auto}.orbit {width:63%}.slate {min-height:113px}.clapper {width:59%}.hinge,.stripe {height:19px}.ticket {width:42%}.ticket.two {left:12%}.ticket.one {right:10%}.hero h1 {font-size:clamp(3.1rem,12vw,5rem)}.step-grid,.card-grid {grid-template-columns:1fr}.card {min-height:112px}.settings-grid {grid-template-columns:repeat(2,minmax(0,1fr))}.steps {margin-top:25px}}
+@media(max-width:800px) {
+  .pitch-layout {grid-template-columns:minmax(0,1fr)}
+  .pitch-layout .card {min-height:0}
+}
+@media(pointer:coarse), (max-width:650px) {
+  .btn,.brand,.nav button,.link,.mini-actions button {min-height:44px}
+  input:not([type=checkbox]):not([type=radio]),select,textarea {min-height:44px; font-size:16px}
+  summary,.check {min-height:44px; padding-block:10px}
+}
+@media(max-width:350px) {.brand {gap:5px}.hero-meta {gap:6px}.hero-meta span+span::before {margin-right:6px}.fields,.settings-grid,.library-controls {grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce) {*,*::before,*::after {animation:none!important}}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="bar">
+    <button class="brand" data-act="home" aria-label="Christmas Movie Pitch home"><span class="brand-icon" aria-hidden="true">✦</span>Christmas Movie Pitch</button>
+    <nav class="nav" aria-label="Main navigation"><button data-act="rules">Rules</button><button data-act="library">Card Library</button></nav>
+  </div>
+</header>
+<main id="app"></main>
+<footer><span>Christmas Movie Pitch</span><span>Local party game · 3–12 players</span></footer>
+<dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+<script>
+'use strict';
+const seeds = {
+  "actor": [
+    {"id":"actor-001","type":"actor","label":"Adam Sandler","detail":"","mature":false,"enabled":true},
+    {"id":"actor-002","type":"actor","label":"Al Pacino","detail":"","mature":false,"enabled":true},
+    {"id":"actor-003","type":"actor","label":"Alan Tudyk","detail":"","mature":false,"enabled":true},
+    {"id":"actor-004","type":"actor","label":"Amy Adams","detail":"","mature":false,"enabled":true},
+    {"id":"actor-005","type":"actor","label":"Amy Poehler","detail":"","mature":false,"enabled":true},
+    {"id":"actor-006","type":"actor","label":"Angelina Jolie","detail":"","mature":false,"enabled":true},
+    {"id":"actor-007","type":"actor","label":"Anne Hathaway","detail":"","mature":false,"enabled":true},
+    {"id":"actor-008","type":"actor","label":"Anthony Hopkins","detail":"","mature":false,"enabled":true},
+    {"id":"actor-009","type":"actor","label":"Arnold Schwarzenegger","detail":"","mature":false,"enabled":true},
+    {"id":"actor-010","type":"actor","label":"Aubrey Plaza","detail":"","mature":false,"enabled":true},
+    {"id":"actor-011","type":"actor","label":"Ben Affleck","detail":"","mature":false,"enabled":true},
+    {"id":"actor-012","type":"actor","label":"Benedict Cumberbatch","detail":"","mature":false,"enabled":true},
+    {"id":"actor-013","type":"actor","label":"Bill Murray","detail":"","mature":false,"enabled":true},
+    {"id":"actor-014","type":"actor","label":"Brad Pitt","detail":"","mature":false,"enabled":true},
+    {"id":"actor-015","type":"actor","label":"Brendan Fraser","detail":"","mature":false,"enabled":true},
+    {"id":"actor-016","type":"actor","label":"Bruce Willis","detail":"","mature":false,"enabled":true},
+    {"id":"actor-017","type":"actor","label":"Cate Blanchett","detail":"","mature":false,"enabled":true},
+    {"id":"actor-018","type":"actor","label":"Channing Tatum","detail":"","mature":false,"enabled":true},
+    {"id":"actor-019","type":"actor","label":"Charlize Theron","detail":"","mature":false,"enabled":true},
+    {"id":"actor-020","type":"actor","label":"Chris Evans","detail":"","mature":false,"enabled":true},
+    {"id":"actor-021","type":"actor","label":"Chris Hemsworth","detail":"","mature":false,"enabled":true},
+    {"id":"actor-022","type":"actor","label":"Chris Pratt","detail":"","mature":false,"enabled":true},
+    {"id":"actor-023","type":"actor","label":"Christian Bale","detail":"","mature":false,"enabled":true},
+    {"id":"actor-024","type":"actor","label":"Christopher Walken","detail":"","mature":false,"enabled":true},
+    {"id":"actor-025","type":"actor","label":"Cillian Murphy","detail":"","mature":false,"enabled":true},
+    {"id":"actor-026","type":"actor","label":"Danny DeVito","detail":"","mature":false,"enabled":true},
+    {"id":"actor-027","type":"actor","label":"Daniel Craig","detail":"","mature":false,"enabled":true},
+    {"id":"actor-028","type":"actor","label":"Daniel Radcliffe","detail":"","mature":false,"enabled":true},
+    {"id":"actor-029","type":"actor","label":"Denzel Washington","detail":"","mature":false,"enabled":true},
+    {"id":"actor-030","type":"actor","label":"Drew Barrymore","detail":"","mature":false,"enabled":true},
+    {"id":"actor-031","type":"actor","label":"Dwayne Johnson","detail":"","mature":false,"enabled":true},
+    {"id":"actor-032","type":"actor","label":"Eddie Murphy","detail":"","mature":false,"enabled":true},
+    {"id":"actor-033","type":"actor","label":"Emily Blunt","detail":"","mature":false,"enabled":true},
+    {"id":"actor-034","type":"actor","label":"Emma Stone","detail":"","mature":false,"enabled":true},
+    {"id":"actor-035","type":"actor","label":"Emma Watson","detail":"","mature":false,"enabled":true},
+    {"id":"actor-036","type":"actor","label":"Florence Pugh","detail":"","mature":false,"enabled":true},
+    {"id":"actor-037","type":"actor","label":"Gary Oldman","detail":"","mature":false,"enabled":true},
+    {"id":"actor-038","type":"actor","label":"George Clooney","detail":"","mature":false,"enabled":true},
+    {"id":"actor-039","type":"actor","label":"Harrison Ford","detail":"","mature":false,"enabled":true},
+    {"id":"actor-040","type":"actor","label":"Helen Mirren","detail":"","mature":false,"enabled":true},
+    {"id":"actor-041","type":"actor","label":"Hugh Grant","detail":"","mature":false,"enabled":true},
+    {"id":"actor-042","type":"actor","label":"Hugh Jackman","detail":"","mature":false,"enabled":true},
+    {"id":"actor-043","type":"actor","label":"Jack Black","detail":"","mature":false,"enabled":true},
+    {"id":"actor-044","type":"actor","label":"Jackie Chan","detail":"","mature":false,"enabled":true},
+    {"id":"actor-045","type":"actor","label":"Jason Momoa","detail":"","mature":false,"enabled":true},
+    {"id":"actor-046","type":"actor","label":"Jason Statham","detail":"","mature":false,"enabled":true},
+    {"id":"actor-047","type":"actor","label":"Jeff Goldblum","detail":"","mature":false,"enabled":true},
+    {"id":"actor-048","type":"actor","label":"Jennifer Lawrence","detail":"","mature":false,"enabled":true},
+    {"id":"actor-049","type":"actor","label":"Jim Carrey","detail":"","mature":false,"enabled":true},
+    {"id":"actor-050","type":"actor","label":"Joaquin Phoenix","detail":"","mature":false,"enabled":true},
+    {"id":"actor-051","type":"actor","label":"Keanu Reeves","detail":"","mature":false,"enabled":true},
+    {"id":"actor-052","type":"actor","label":"Kevin Hart","detail":"","mature":false,"enabled":true},
+    {"id":"actor-053","type":"actor","label":"Kevin Costner","detail":"","mature":false,"enabled":true},
+    {"id":"actor-054","type":"actor","label":"Kristen Bell","detail":"","mature":false,"enabled":true},
+    {"id":"actor-055","type":"actor","label":"Kristen Wiig","detail":"","mature":false,"enabled":true},
+    {"id":"actor-056","type":"actor","label":"Kurt Russell","detail":"","mature":false,"enabled":true},
+    {"id":"actor-057","type":"actor","label":"Leonardo DiCaprio","detail":"","mature":false,"enabled":true},
+    {"id":"actor-058","type":"actor","label":"Liam Neeson","detail":"","mature":false,"enabled":true},
+    {"id":"actor-059","type":"actor","label":"Margot Robbie","detail":"","mature":false,"enabled":true},
+    {"id":"actor-060","type":"actor","label":"Mark Hamill","detail":"","mature":false,"enabled":true},
+    {"id":"actor-061","type":"actor","label":"Mark Wahlberg","detail":"","mature":false,"enabled":true},
+    {"id":"actor-062","type":"actor","label":"Melissa McCarthy","detail":"","mature":false,"enabled":true},
+    {"id":"actor-063","type":"actor","label":"Meryl Streep","detail":"","mature":false,"enabled":true},
+    {"id":"actor-064","type":"actor","label":"Michael Caine","detail":"","mature":false,"enabled":true},
+    {"id":"actor-065","type":"actor","label":"Michael Keaton","detail":"","mature":false,"enabled":true},
+    {"id":"actor-066","type":"actor","label":"Michelle Yeoh","detail":"","mature":false,"enabled":true},
+    {"id":"actor-067","type":"actor","label":"Morgan Freeman","detail":"","mature":false,"enabled":true},
+    {"id":"actor-068","type":"actor","label":"Nicolas Cage","detail":"","mature":false,"enabled":true},
+    {"id":"actor-069","type":"actor","label":"Nicole Kidman","detail":"","mature":false,"enabled":true},
+    {"id":"actor-070","type":"actor","label":"Octavia Spencer","detail":"","mature":false,"enabled":true},
+    {"id":"actor-071","type":"actor","label":"Owen Wilson","detail":"","mature":false,"enabled":true},
+    {"id":"actor-072","type":"actor","label":"Patrick Stewart","detail":"","mature":false,"enabled":true},
+    {"id":"actor-073","type":"actor","label":"Pedro Pascal","detail":"","mature":false,"enabled":true},
+    {"id":"actor-074","type":"actor","label":"Peter Dinklage","detail":"","mature":false,"enabled":true},
+    {"id":"actor-075","type":"actor","label":"Reese Witherspoon","detail":"","mature":false,"enabled":true},
+    {"id":"actor-076","type":"actor","label":"Robert De Niro","detail":"","mature":false,"enabled":true},
+    {"id":"actor-077","type":"actor","label":"Robert Downey Jr.","detail":"","mature":false,"enabled":true},
+    {"id":"actor-078","type":"actor","label":"Robert Pattinson","detail":"","mature":false,"enabled":true},
+    {"id":"actor-079","type":"actor","label":"Rowan Atkinson","detail":"","mature":false,"enabled":true},
+    {"id":"actor-080","type":"actor","label":"Ryan Gosling","detail":"","mature":false,"enabled":true},
+    {"id":"actor-081","type":"actor","label":"Ryan Reynolds","detail":"","mature":false,"enabled":true},
+    {"id":"actor-082","type":"actor","label":"Salma Hayek","detail":"","mature":false,"enabled":true},
+    {"id":"actor-083","type":"actor","label":"Samuel L. Jackson","detail":"","mature":false,"enabled":true},
+    {"id":"actor-084","type":"actor","label":"Sandra Bullock","detail":"","mature":false,"enabled":true},
+    {"id":"actor-085","type":"actor","label":"Scarlett Johansson","detail":"","mature":false,"enabled":true},
+    {"id":"actor-086","type":"actor","label":"Seth Rogen","detail":"","mature":false,"enabled":true},
+    {"id":"actor-087","type":"actor","label":"Sigourney Weaver","detail":"","mature":false,"enabled":true},
+    {"id":"actor-088","type":"actor","label":"Steve Buscemi","detail":"","mature":false,"enabled":true},
+    {"id":"actor-089","type":"actor","label":"Steve Carell","detail":"","mature":false,"enabled":true},
+    {"id":"actor-090","type":"actor","label":"Sylvester Stallone","detail":"","mature":false,"enabled":true},
+    {"id":"actor-091","type":"actor","label":"Tilda Swinton","detail":"","mature":false,"enabled":true},
+    {"id":"actor-092","type":"actor","label":"Timothee Chalamet","detail":"","mature":false,"enabled":true},
+    {"id":"actor-093","type":"actor","label":"Tom Cruise","detail":"","mature":false,"enabled":true},
+    {"id":"actor-094","type":"actor","label":"Tom Hanks","detail":"","mature":false,"enabled":true},
+    {"id":"actor-095","type":"actor","label":"Tom Hardy","detail":"","mature":false,"enabled":true},
+    {"id":"actor-096","type":"actor","label":"Vin Diesel","detail":"","mature":false,"enabled":true},
+    {"id":"actor-097","type":"actor","label":"Viola Davis","detail":"","mature":false,"enabled":true},
+    {"id":"actor-098","type":"actor","label":"Will Ferrell","detail":"","mature":false,"enabled":true},
+    {"id":"actor-099","type":"actor","label":"Willem Dafoe","detail":"","mature":false,"enabled":true},
+    {"id":"actor-100","type":"actor","label":"Zendaya","detail":"","mature":false,"enabled":true}
+  ],
+  "action": [
+    {"id":"action-001","type":"action","label":"A workaholic discovers the true meaning of Christmas.","detail":"Classic Christmas cliches","mature":false,"enabled":true},
+    {"id":"action-002","type":"action","label":"A big-city executive returns to their small hometown.","detail":"Classic Christmas cliches","mature":false,"enabled":true},
+    {"id":"action-003","type":"action","label":"Someone is mysteriously placed on Santa\u0027s naughty list.","detail":"Classic Christmas cliches","mature":false,"enabled":true},
+    {"id":"action-004","type":"action","label":"A Christmas wish comes true with unexpected consequences.","detail":"Classic Christmas cliches","mature":false,"enabled":true},
+    {"id":"action-005","type":"action","label":"A struggling toy shop must be saved before Christmas.","detail":"Classic Christmas cliches","mature":false,"enabled":true},
+    {"id":"action-006","type":"action","label":"Two strangers are stranded together on Christmas Eve.","detail":"Classic Christmas cliches","mature":false,"enabled":true},
+    {"id":"action-007","type":"action","label":"Someone must prove that Santa Claus really exists.","detail":"Classic Christmas cliches","mature":false,"enabled":true},
+    {"id":"action-008","type":"action","label":"Three spirits visit an unlikely person on Christmas Eve.","detail":"Classic Christmas cliches","mature":false,"enabled":true},
+    {"id":"action-009","type":"action","label":"A small town competes to become the Christmas capital of the world.","detail":"Classic Christmas cliches","mature":false,"enabled":true},
+    {"id":"action-010","type":"action","label":"A person who despises Christmas is put in charge of the festivities.","detail":"Classic Christmas cliches","mature":false,"enabled":true},
+    {"id":"action-011","type":"action","label":"Santa Claus goes missing.","detail":"North Pole disasters","mature":false,"enabled":true},
+    {"id":"action-012","type":"action","label":"The elves go on strike.","detail":"North Pole disasters","mature":false,"enabled":true},
+    {"id":"action-013","type":"action","label":"Santa accidentally delivers the wrong presents to everyone.","detail":"North Pole disasters","mature":false,"enabled":true},
+    {"id":"action-014","type":"action","label":"An ordinary person inherits the position of Santa Claus.","detail":"North Pole disasters","mature":false,"enabled":true},
+    {"id":"action-015","type":"action","label":"The reindeer refuse to fly.","detail":"North Pole disasters","mature":false,"enabled":true},
+    {"id":"action-016","type":"action","label":"Mrs Claus decides to take over Christmas.","detail":"North Pole disasters","mature":false,"enabled":true},
+    {"id":"action-017","type":"action","label":"Santa is forced into retirement.","detail":"North Pole disasters","mature":false,"enabled":true},
+    {"id":"action-018","type":"action","label":"An artificial intelligence replaces Santa Claus.","detail":"North Pole disasters","mature":false,"enabled":true},
+    {"id":"action-019","type":"action","label":"Two rival Santas compete for control of Christmas.","detail":"North Pole disasters","mature":false,"enabled":true},
+    {"id":"action-020","type":"action","label":"The North Pole is accidentally transported to Australia.","detail":"North Pole disasters","mature":false,"enabled":true},
+    {"id":"action-021","type":"action","label":"A family Christmas dinner descends into complete chaos.","detail":"Christmas chaos","mature":false,"enabled":true},
+    {"id":"action-022","type":"action","label":"Someone accidentally ruins Christmas for an entire town.","detail":"Christmas chaos","mature":false,"enabled":true},
+    {"id":"action-023","type":"action","label":"A last-minute Christmas shopping trip becomes a nightmare.","detail":"Christmas chaos","mature":false,"enabled":true},
+    {"id":"action-024","type":"action","label":"Two neighbours take their Christmas decoration rivalry too far.","detail":"Christmas chaos","mature":false,"enabled":true},
+    {"id":"action-025","type":"action","label":"A Christmas party gets wildly out of control.","detail":"Christmas chaos","mature":false,"enabled":true},
+    {"id":"action-026","type":"action","label":"Everyone in town receives the same mysterious present.","detail":"Christmas chaos","mature":false,"enabled":true},
+    {"id":"action-027","type":"action","label":"A family accidentally invites a complete stranger to Christmas dinner.","detail":"Christmas chaos","mature":false,"enabled":true},
+    {"id":"action-028","type":"action","label":"The world\u0027s most sought-after Christmas toy has an unexpected secret.","detail":"Christmas chaos","mature":false,"enabled":true},
+    {"id":"action-029","type":"action","label":"Someone wakes up on Christmas morning in the wrong family.","detail":"Christmas chaos","mature":false,"enabled":true},
+    {"id":"action-030","type":"action","label":"A Christmas wedding is interrupted by an unexpected visitor.","detail":"Christmas chaos","mature":false,"enabled":true},
+    {"id":"action-031","type":"action","label":"Someone is trapped in an endless Christmas Eve time loop.","detail":"Supernatural and fantastical Christmas","mature":false,"enabled":true},
+    {"id":"action-032","type":"action","label":"A snowman comes to life with sinister intentions.","detail":"Supernatural and fantastical Christmas","mature":false,"enabled":true},
+    {"id":"action-033","type":"action","label":"Christmas decorations mysteriously come to life.","detail":"Supernatural and fantastical Christmas","mature":false,"enabled":true},
+    {"id":"action-034","type":"action","label":"Aliens arrive on Earth to investigate Christmas.","detail":"Supernatural and fantastical Christmas","mature":false,"enabled":true},
+    {"id":"action-035","type":"action","label":"A mysterious advent calendar predicts the future.","detail":"Supernatural and fantastical Christmas","mature":false,"enabled":true},
+    {"id":"action-036","type":"action","label":"A Christmas tree becomes a portal to another dimension.","detail":"Supernatural and fantastical Christmas","mature":false,"enabled":true},
+    {"id":"action-037","type":"action","label":"An ancient Christmas curse is accidentally unleashed.","detail":"Supernatural and fantastical Christmas","mature":false,"enabled":true},
+    {"id":"action-038","type":"action","label":"Someone discovers that their family are secretly elves.","detail":"Supernatural and fantastical Christmas","mature":false,"enabled":true},
+    {"id":"action-039","type":"action","label":"Christmas disappears from everyone\u0027s memory except one person\u0027s.","detail":"Supernatural and fantastical Christmas","mature":false,"enabled":true},
+    {"id":"action-040","type":"action","label":"A magical Christmas present grants its owner a strange superpower.","detail":"Supernatural and fantastical Christmas","mature":false,"enabled":true},
+    {"id":"action-041","type":"action","label":"A team of criminals attempts to steal Christmas.","detail":"Unconventional Christmas adventures","mature":false,"enabled":true},
+    {"id":"action-042","type":"action","label":"An unlikely hero must deliver every present before sunrise.","detail":"Unconventional Christmas adventures","mature":false,"enabled":true},
+    {"id":"action-043","type":"action","label":"A detective investigates a mysterious disappearance at the North Pole.","detail":"Unconventional Christmas adventures","mature":false,"enabled":true},
+    {"id":"action-044","type":"action","label":"A celebrity is forced to spend Christmas with their biggest fan.","detail":"Unconventional Christmas adventures","mature":false,"enabled":true},
+    {"id":"action-045","type":"action","label":"A Christmas-themed reality television show goes horribly wrong.","detail":"Unconventional Christmas adventures","mature":false,"enabled":true},
+    {"id":"action-046","type":"action","label":"Two sworn enemies must work together to save Christmas.","detail":"Unconventional Christmas adventures","mature":false,"enabled":true},
+    {"id":"action-047","type":"action","label":"Christmas is outlawed and an underground celebration begins.","detail":"Unconventional Christmas adventures","mature":false,"enabled":true},
+    {"id":"action-048","type":"action","label":"A family discovers a shocking secret hidden in their Christmas traditions.","detail":"Unconventional Christmas adventures","mature":false,"enabled":true},
+    {"id":"action-049","type":"action","label":"A person from the future travels back in time to prevent Christmas.","detail":"Unconventional Christmas adventures","mature":false,"enabled":true},
+    {"id":"action-050","type":"action","label":"The world will end unless someone restores the Christmas spirit.","detail":"Unconventional Christmas adventures","mature":false,"enabled":true}
+  ],
+  "genre": [
+    {"id":"genre-001","type":"genre","label":"Family Comedy","detail":"","mature":false,"enabled":true},
+    {"id":"genre-002","type":"genre","label":"Romantic Comedy","detail":"","mature":false,"enabled":true},
+    {"id":"genre-003","type":"genre","label":"Hallmark Romance","detail":"","mature":false,"enabled":true},
+    {"id":"genre-004","type":"genre","label":"Action Blockbuster","detail":"","mature":false,"enabled":true},
+    {"id":"genre-005","type":"genre","label":"Supernatural Horror","detail":"","mature":false,"enabled":true},
+    {"id":"genre-006","type":"genre","label":"Slasher Horror","detail":"","mature":true,"enabled":true},
+    {"id":"genre-007","type":"genre","label":"Psychological Thriller","detail":"","mature":false,"enabled":true},
+    {"id":"genre-008","type":"genre","label":"Science Fiction","detail":"","mature":false,"enabled":true},
+    {"id":"genre-009","type":"genre","label":"Epic Fantasy","detail":"","mature":false,"enabled":true},
+    {"id":"genre-010","type":"genre","label":"Superhero Movie","detail":"","mature":false,"enabled":true},
+    {"id":"genre-011","type":"genre","label":"Musical","detail":"","mature":false,"enabled":true},
+    {"id":"genre-012","type":"genre","label":"Heartwarming Drama","detail":"","mature":false,"enabled":true},
+    {"id":"genre-013","type":"genre","label":"R-rated Comedy","detail":"","mature":true,"enabled":true},
+    {"id":"genre-014","type":"genre","label":"Crime / Gangster Movie","detail":"","mature":false,"enabled":true},
+    {"id":"genre-015","type":"genre","label":"Murder Mystery","detail":"","mature":false,"enabled":true},
+    {"id":"genre-016","type":"genre","label":"Heist Movie","detail":"","mature":false,"enabled":true},
+    {"id":"genre-017","type":"genre","label":"Mockumentary","detail":"","mature":false,"enabled":true},
+    {"id":"genre-018","type":"genre","label":"Western","detail":"","mature":false,"enabled":true},
+    {"id":"genre-019","type":"genre","label":"Post-apocalyptic Survival","detail":"","mature":false,"enabled":true},
+    {"id":"genre-020","type":"genre","label":"Animated Adventure","detail":"","mature":false,"enabled":true}
+  ]
+};
+const types = ['actor', 'action', 'genre'];
+const icons = {actor:'★', action:'✦', genre:'◆'};
+const modes = {
+  classic:{name:'Classic', counts:[1,1,1]},
+  double:{name:'Double Feature', counts:[2,1,1]},
+  twist:{name:'Plot Twist', counts:[1,2,1]},
+  mashup:{name:'Genre Mashup', counts:[1,1,2]},
+  speed:{name:'Speed Pitch', counts:[1,1,1]},
+  chaos:{name:'Chaos', counts:[2,2,2]}
+};
+const defaults = {target:5, prep:300, pitch:90, mode:'classic', content:'standard', redraw:0, overview:false, presentation:false};
+const gameKey = 'christmas-movie-pitch.game';
+const libraryKey = 'christmas-movie-pitch.library';
+const app = document.querySelector('#app');
+const dialog = document.querySelector('#dialog');
+const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[character]);
+const titleCase = value => value[0].toUpperCase() + value.slice(1);
+const integer = (value,min,max) => Number.isInteger(value) && value >= min && value <= max;
+const nameKey = name => name.normalize('NFKC').toLowerCase();
+const textWithin = (value,max) => typeof value === 'string' && value.length <= max;
+const object = value => value && typeof value === 'object' && !Array.isArray(value);
+const own = (value,key) => Object.hasOwn(value,key);
+const shuffled = items => {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+};
+function read(key) {
+  try { return JSON.parse(localStorage.getItem(key)); }
+  catch { return null; }
+}
+function store(key,value) {
+  try { value === null ? localStorage.removeItem(key) : localStorage.setItem(key,JSON.stringify(value)); return true; }
+  catch { return false; }
+}
+const validCard = card => object(card) && typeof card.id === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(card.id)
+  && types.includes(card.type) && textWithin(card.label,240) && Boolean(card.label.trim())
+  && textWithin(card.detail,100) && typeof card.mature === 'boolean' && typeof card.enabled === 'boolean';
+function uniqueIds(cards) {
+  return new Set(cards.map(card => card.id)).size === cards.length;
+}
+const seedCards = Object.values(seeds).flat();
+function validateLibrary(data) {
+  if (!object(data) || data.version !== 1 || !Array.isArray(data.cards) || data.cards.length > 1000 || !data.cards.every(validCard)) {
+    throw Error('Choose a version 1 library JSON file with valid card IDs, types, labels and settings (up to 1,000 cards).');
+  }
+  if (!uniqueIds(data.cards)) throw Error('The library contains duplicate card IDs.');
+  if (!Array.isArray(data.hidden) || new Set(data.hidden).size !== data.hidden.length || !data.hidden.every(id => seedCards.some(card => card.id === id) && !data.cards.some(card => card.id === id))) {
+    throw Error('The library contains invalid hidden default card IDs.');
+  }
+  if (data.cards.some(card => seedCards.some(seed => seed.id === card.id && seed.type !== card.type))) {
+    throw Error('An edited default card must keep its original card type.');
+  }
+  return data;
+}
+let custom = {version:1,cards:[],hidden:[]};
+try { custom = validateLibrary(read(libraryKey)); } catch {}
+function libraryCards() {
+  const edits = new Map(custom.cards.map(card => [card.id,card]));
+  return [...seedCards.filter(card => !edits.has(card.id) && !custom.hidden.includes(card.id)), ...custom.cards];
+}
+const eligible = settings => libraryCards().filter(card => card.enabled && (settings.content === 'standard' || !card.mature));
+const freshTimer = seconds => ({duration:seconds * 1000, left:seconds * 1000, deadline:null});
+const remaining = (timer, now = Date.now()) => timer.deadline === null ? timer.left : Math.max(0,timer.deadline - now);
+const writers = game => game.pitches;
+function draw(deck) {
+  if (!deck.draw.length) {
+    deck.draw = shuffled(deck.discard);
+    deck.discard = [];
+  }
+  return deck.draw.pop() ?? null;
+}
+function prepareRound(game) {
+  const counts = modes[game.settings.mode].counts;
+  game.pitches = game.players.flatMap((player,index) => index === game.producer ? [] : [{player:index,
+    cards:Object.fromEntries(types.map((type,i) => [type,Array.from({length:counts[i]}, () => draw(game.decks[type]))])),
+    redraws:0
+  }]);
+  game.cursor = 0;
+  game.phase = 'handoff';
+  game.award = null;
+  game.twist = false;
+  game.timer = null;
+}
+function newGame(players, settings, cards) {
+  const decks = Object.fromEntries(types.map(type => [type, {
+    draw:shuffled(cards.filter(card => card.type === type).map(card => card.id)), discard:[]
+  }]));
+  const game = {version:1,players:players.map(name => ({name,score:0})),settings,cards,decks,
+    round:1,producer:Math.floor(Math.random()*players.length)};
+  prepareRound(game);
+  return game;
+}
+function nextRound(game) {
+  for (const type of types) game.decks[type].discard.push(...writers(game).flatMap(pitch => pitch.cards[type]));
+  game.producer = (game.producer + 1) % game.players.length;
+  game.round++;
+  prepareRound(game);
+}
+function scoreRound(game, player) {
+  if (game.phase !== 'vote' || game.award !== null || !writers(game).some(pitch => pitch.player === player)) return;
+  game.award = player;
+  game.players[player].score++;
+  game.phase = game.players[player].score >= game.settings.target ? 'winner' : 'summary';
+}
+const validSettings = value => object(value) && integer(value.target,1,25) && integer(value.prep,0,3600)
+  && integer(value.pitch,0,1800) && integer(value.redraw,0,3) && own(modes,value.mode)
+  && ['standard','family'].includes(value.content) && typeof value.overview === 'boolean' && typeof value.presentation === 'boolean';
+function validSave(game) {
+  if (!object(game) || game.version !== 1 || !validSettings(game.settings) || !Array.isArray(game.players)
+      || !integer(game.players.length,3,12) || !game.players.every(player => object(player) && textWithin(player.name,30)
+        && player.name.trim() === player.name && player.name && integer(player.score,0,game.settings.target))) return false;
+  if (new Set(game.players.map(player => nameKey(player.name))).size !== game.players.length
+      || !integer(game.producer,0,game.players.length - 1) || !integer(game.round,1,300)
+      || !['handoff','reveal','prep','pitch','vote','summary','winner'].includes(game.phase)
+      || typeof game.twist !== 'boolean' || (game.twist && game.settings.mode !== 'twist')) return false;
+  const awarded = ['summary','winner'].includes(game.phase);
+  if (awarded ? (!integer(game.award,0,game.players.length - 1) || game.award === game.producer) : game.award !== null) return false;
+  if (game.players.reduce((sum,player) => sum + player.score,0) !== game.round - 1 + Number(awarded)) return false;
+  if (game.players.some((player,index) => (player.score === game.settings.target) !== (game.phase === 'winner' && game.award === index))) return false;
+  if (!Array.isArray(game.cards) || game.cards.length > 1170 || !game.cards.every(validCard) || !uniqueIds(game.cards)
+      || !object(game.decks) || !Array.isArray(game.pitches) || game.pitches.length !== game.players.length - 1
+      || !integer(game.cursor,0,game.pitches.length - 1)) return false;
+  const order = game.players.map((_,index) => index).filter(index => index !== game.producer);
+  if (!game.pitches.every((pitch,index) => object(pitch) && pitch.player === order[index] && object(pitch.cards)
+      && integer(pitch.redraws,0,game.settings.redraw))) return false;
+  for (const [index,type] of types.entries()) {
+    const deck = game.decks[type];
+    if (!object(deck) || !Array.isArray(deck.draw) || !Array.isArray(deck.discard)
+        || !game.pitches.every(pitch => Array.isArray(pitch.cards[type]) && pitch.cards[type].length === modes[game.settings.mode].counts[index])) return false;
+    const all = [...deck.draw,...deck.discard,...game.pitches.flatMap(pitch => pitch.cards[type])];
+    const ids = new Set(game.cards.filter(card => card.type === type).map(card => card.id));
+    if (all.length !== ids.size || new Set(all).size !== ids.size || !all.every(id => ids.has(id))) return false;
+  }
+  if (!['prep','pitch'].includes(game.phase)) return game.timer === null;
+  const seconds = game.phase === 'pitch' ? game.settings.pitch : game.settings.mode === 'speed' ? 30 : game.settings.prep;
+  const timer = game.timer;
+  return object(timer) && timer.duration === seconds * 1000 && integer(timer.left,0,timer.duration)
+    && (timer.deadline === null || integer(timer.deadline,0,Number.MAX_SAFE_INTEGER));
+}
+let game = read(gameKey);
+if (!validSave(game)) game = null;
+// A reload returns a privately revealed prompt to its pass screen.
+if (game?.phase === 'reveal') game.phase = 'handoff';
+let view = 'home';
+let setup = {names:['','',''], settings:{...defaults}};
+let libraryFilter = {text:'', type:'all'};
+let saveFailed = false;
+function persist() {
+  saveFailed = !store(gameKey,game);
+}
+const activePitch = () => game.pitches[game.cursor];
+const producer = () => game.players[game.producer].name;
+const playerName = index => escape(game.players[index].name);
+const btn = (label,act,style='',extras='') => `<button type="button" class="btn ${style}" data-act="${act}" ${extras}>${label}</button>`;
+const section = (heading,caption,body,kicker='',wide=false) => `<section class="screen ${wide ? 'wide' : ''}"><header class="screen-head">
+  ${kicker ? `<p class="eyebrow">${kicker}</p>` : ''}<h1 tabindex="-1">${heading}</h1>
+  ${caption ? `<p class="muted">${caption}</p>` : ''}</header>${body}</section>`;
+function homeView() {
+  return `<section class="hero" aria-labelledby="home-title"><div>
+    <p class="eyebrow">The holiday party game</p>
+    <h1 id="home-title" tabindex="-1">Christmas<em>Movie Pitch</em></h1>
+    <p>Cast a star, spin a festive story, and pitch the Christmas movie only you could make.</p>
+    <div class="actions">${btn('New Game <span aria-hidden="true">→</span>','new','primary')}${game ? btn('Resume Game','resume') : btn('How to Play','rules')}</div>
+    <div class="hero-meta"><span>3–12 players</span><span>Pass and play</span></div>
+  </div><div class="art" aria-hidden="true"><div class="orbit"></div><span class="art-star">✧</span><span class="art-star other">✦</span>
+    <div class="ticket two">ADMIT ONE</div><div class="ticket one">HOLIDAY SHOW</div>
+    <div class="clapper"><div class="hinge"></div><div class="stripe"></div><div class="slate"><span class="slate-mark">✶</span><strong>Silent Night<br>Studios</strong><small>HOLIDAY PICTURE UNIT</small></div></div>
+  </div></section>
+  <section class="steps" aria-labelledby="steps-title"><div class="section-head"><h2 id="steps-title">From prompt to premiere</h2></div>
+  <div class="step-grid">
+    <article class="step"><span class="icon" aria-hidden="true">★</span><div><h3>Draw your cards</h3><p>Get a cast, a Christmas premise, and a genre.</p></div></article>
+    <article class="step"><span class="icon" aria-hidden="true">✦</span><div><h3>Pitch your movie</h3><p>Tell the room the story you’d put on screen.</p></div></article>
+    <article class="step"><span class="icon" aria-hidden="true">◆</span><div><h3>Get greenlit</h3><p>Win the producer’s vote to score a point.</p></div></article>
+  </div></section>`;
+}
+function rulesView() {
+  return section('How to play','Invent a Christmas movie and sell the room on it.',`<div class="panel"><ol class="rules">
+    <li>One player is the producer. Everyone else is a screenwriter.</li>
+    <li>Pass the device around. Each screenwriter privately reveals their cards and can jot them down before passing.</li>
+    <li>Start the shared prep timer. Find a way to combine all your cards into one movie. In Plot Twist, everyone gets another premise halfway through prep.</li>
+    <li>Take turns pitching aloud. The producer starts the pitch timer when each writer is ready. You can skip either timer.</li>
+    <li>The producer greenlights one screenwriter’s pitch for one point. Pass the producer role clockwise for the next round. The first player to the target score wins.</li>
+  </ol><p class="muted">Family games exclude Slasher Horror, R-rated Comedy, and cards marked for exclusion. Actors appear as fictional casting choices.</p></div>
+  <div class="actions">${btn('Back','back')}${btn('New Game','new','primary')}</div>`,'Rules');
+}
+function setupView() {
+  const s = setup.settings;
+  const number = (key,label,min,max) => `<label class="field">${label}<input type="number" name="${key}" value="${s[key]}" min="${min}" max="${max}" required></label>`;
+  const options = (values,selected) => Object.entries(values).map(([value,label]) => `<option value="${value}" ${value === selected ? 'selected' : ''}>${label}</option>`).join('');
+  return section('Set up your game','Seat players in producer rotation order. The first producer is chosen at random.',`<form id="setup-form">
+  <div class="panel"><h2>Players</h2><div class="fields">${setup.names.map((name,index) => `<label class="field">Player ${index+1}<input name="player" maxlength="30" required value="${escape(name)}" autocomplete="off"></label>`).join('')}</div>
+  <div class="actions" style="margin-top:14px">${btn('+ Add player','add-player','','id="add-player" ' + (setup.names.length === 12 ? 'disabled' : ''))}
+  ${btn('Remove last player','remove-player','','id="remove-player" ' + (setup.names.length === 3 ? 'disabled' : ''))}</div></div>
+  <div class="panel"><h2>Game settings</h2><div class="settings-grid">
+    <label class="field">Game mode<select name="mode">${options(Object.fromEntries(Object.entries(modes).map(([key,mode]) => [key,mode.name])),s.mode)}</select></label>
+    <label class="field">Content<select name="content">${options({standard:'Standard',family:'Family'},s.content)}</select></label>
+    ${number('target','Points to win',1,25)}
+    ${number('prep','Prep time (seconds)',0,3600)}${number('pitch','Pitch time (seconds)',0,1800)}${number('redraw','Redraws per writer',0,3)}
+  </div>
+    <p class="muted" id="mode-info"></p>
+    <label class="check"><input type="checkbox" name="overview" ${s.overview ? 'checked' : ''}> Show everyone’s prompts during prep</label>
+    <label class="check"><input type="checkbox" name="presentation" ${s.presentation ? 'checked' : ''}> Large-screen presentation</label>
+  </div><p class="error" id="setup-error" role="alert"></p><div class="actions"><button class="btn primary">Start Game <span aria-hidden="true">→</span></button>${btn('Back','back')}</div></form>`,'New game');
+}
+function cardView(card,extras='') {
+  if (!card) return '<article class="card empty"><strong>Card unavailable</strong></article>';
+  return `<article class="card ${card.type}" ${card.enabled ? '' : 'aria-disabled="true"'}>
+    <span class="card-type"><span aria-hidden="true">${icons[card.type]}</span> ${titleCase(card.type)}</span>
+    <strong>${escape(card.label)}</strong>${card.detail ? `<small>${escape(card.detail)}</small>` : ''}${extras}
+  </article>`;
+}
+function promptView(pitch) {
+  const cards = new Map(game.cards.map(card => [card.id,card]));
+  return `<div class="card-grid">${types.flatMap(type => {
+    const ids = pitch.cards[type];
+    return (type === 'action' && game.settings.mode === 'twist' && !game.twist ? ids.slice(0,1) : ids).map(id => cardView(cards.get(id)));
+  }).join('')}</div>`;
+}
+function scoreboard() {
+  return `<section class="panel"><h2>Scoreboard</h2><ul class="scores">${game.players.map((player,index) => `<li>
+    <span>${playerName(index)}${index === game.producer ? ' <small class="muted">· Producer</small>' : ''}</span>
+    <span class="score">${player.score} ${player.score === 1 ? 'point' : 'points'}</span></li>`).join('')}</ul></section>`;
+}
+const timeText = milliseconds => {
+  const seconds = Math.ceil(milliseconds / 1000);
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2,'0')}`;
+};
+function timerView() {
+  const timer = game.timer;
+  return `<div class="timer" id="timer-value" role="timer" aria-label="Time remaining">${timeText(remaining(timer))}</div>
+  <p class="muted" id="timer-status" role="status"></p>
+  <div class="actions">${btn('Start timer','clock','primary','id="clock-button"')}${btn('Reset timer','reset-clock')}${btn('Skip timer','skip-clock')}</div>`;
+}
+function gameView() {
+  const pitch = activePitch();
+  const phase = game.phase;
+  const caption = `Round ${game.round} · Producer ${escape(producer())}`;
+  const panel = body => `<div class="panel">${body}</div>`;
+  let heading, instructions, body;
+  if (phase === 'handoff') {
+    heading = `Pass to ${playerName(pitch.player)}`;
+    instructions = `Private reveal ${game.cursor + 1} of ${writers(game).length}. Hand over the device with the screen facing down.`;
+    body = panel(`<p>When you have the device, reveal your cards. You can write them down before passing it on.</p>${btn('Reveal my cards','reveal','primary')}`);
+  } else if (phase === 'reveal') {
+    heading = `${playerName(pitch.player)}’s cards`;
+    instructions = 'Use every card in your movie pitch. Keep your prompts private until it’s time to pitch.';
+    const last = game.cursor === writers(game).length - 1;
+    body = panel(`${promptView(pitch)}
+      <p class="error" id="game-error" role="alert"></p><div class="actions">${btn(last ? 'Confirm cards and go to prep' : 'Hide cards and pass','confirm-cards','primary')}
+      ${pitch.redraws < game.settings.redraw ? `<label class="field">Redraw card type<select id="redraw-type">${types.map(type => `<option value="${type}">${titleCase(type)}</option>`).join('')}</select></label>
+      ${btn(`Redraw one (${game.settings.redraw - pitch.redraws} left)`,'redraw')}` : ''}</div>`);
+  } else if (phase === 'prep') {
+    heading = 'Prepare your movie';
+    instructions = 'Start the shared clock when everyone is ready. The producer can keep time.';
+    const twist = game.settings.mode === 'twist';
+    body = panel(`${timerView()}${twist ? `<hr><p>${game.twist ? 'The plot twist has been revealed.' : 'Plot Twist adds one premise for each writer halfway through prep.'}</p>
+      ${game.twist ? '' : btn('Reveal plot twist','twist','','id="twist-button" hidden')}` : ''}
+      <div class="actions" style="margin-top:16px">${btn('Go to pitches <span aria-hidden="true">→</span>','begin-pitches','primary','id="begin-pitches"')}</div>`);
+    if (game.settings.overview || game.twist) {
+      body += writers(game).map(writer => panel(`<h2>${playerName(writer.player)}</h2>${game.settings.overview ? promptView(writer) : cardView(game.cards.find(card => card.id === writer.cards.action[1]))}`)).join('');
+    }
+  } else if (phase === 'pitch') {
+    heading = `${playerName(pitch.player)}’s pitch`;
+    instructions = `Pitch ${game.cursor + 1} of ${writers(game).length}. Pitch your movie aloud using every card. ${escape(producer())}, start the timer when the writer is ready.`;
+    body = panel(`<div class="pitch-layout"><div>${timerView()}</div>${promptView(pitch)}</div>
+      <div class="actions pitch-next">${btn(game.cursor + 1 < writers(game).length ? 'Next pitch →' : 'Go to producer vote →','next-pitch')}</div>`);
+  } else if (phase === 'vote') {
+    heading = 'Greenlight a movie';
+    instructions = `${escape(producer())}, choose one screenwriter to award a point.`;
+    body = panel(`<form id="vote-form"><div class="choices">${writers(game).map(writer => `<label class="choice">
+      <input type="radio" name="winner" value="${writer.player}" required><span>${playerName(writer.player)}</span></label>`).join('')}</div>
+      <button class="btn primary">Greenlight pitch</button></form>`);
+  } else {
+    const winner = phase === 'winner';
+    heading = winner ? `${playerName(game.award)} wins!` : `${playerName(game.award)} gets greenlit`;
+    instructions = 'The producer has awarded one point.';
+    body = scoreboard() + `<div class="actions">${winner ? btn('Play again','replay','primary') : btn('Next round →','next-round','primary')}
+      ${winner ? btn('Home','exit') : ''}</div>`;
+  }
+  return section(heading,instructions,`${body}${saveFailed ? '<p class="error">Browser storage is unavailable. This game is playable until you close or reload the page.</p>' : ''}
+    <details class="panel" style="margin-top:18px"><summary>Game options</summary>
+    ${['summary','winner'].includes(phase) ? '' : scoreboard()}
+    <div class="actions" style="margin-top:12px">${btn('Restart game','restart')}${btn('Exit game','exit')}</div></details>`,caption,true);
+}
+function libraryResults() {
+  const cards = libraryCards();
+  const query = libraryFilter.text.trim().toLowerCase();
+  const results = cards.filter(card => (libraryFilter.type === 'all' || card.type === libraryFilter.type)
+    && `${card.label} ${card.detail}`.toLowerCase().includes(query));
+  return `<p class="library-meta muted" role="status">${results.length} of ${cards.length} cards · ${types.map(type => `${cards.filter(card => card.type === type).length} ${type}s`).join(' · ')}</p>
+    <div class="card-grid library-cards">${results.map(card => cardView(card,`<div class="mini-actions">
+      <button type="button" data-act="edit-card" data-id="${card.id}" aria-label="Edit ${escape(card.label)}">Edit</button>
+      <button type="button" data-act="toggle-card" data-id="${card.id}" aria-label="${card.enabled ? 'Disable' : 'Enable'} ${escape(card.label)}">${card.enabled ? 'Disable' : 'Enable'}</button>
+      </div>`)).join('') || '<p class="muted">No cards match your search.</p>'}</div>`;
+}
+function libraryView() {
+  return section('Card Library','Browse the decks and customise the cards available for new games.',`<div class="panel">
+    <div class="library-controls"><label class="field">Search cards<input id="library-search" type="search" value="${escape(libraryFilter.text)}"></label>
+    <label class="field">Deck<select id="library-type"><option value="all">All decks</option>
+    ${types.map(type => `<option value="${type}" ${type === libraryFilter.type ? 'selected' : ''}>${titleCase(type)}</option>`).join('')}</select></label></div>
+    <div class="actions">${btn('Add card','add-card','primary')}${btn('Import JSON','import')}${btn('Export JSON','export')}${btn('Restore defaults','restore-library')}${btn('Back','back')}</div>
+    <input type="file" id="library-file" accept=".json,application/json" hidden><p class="error" id="library-error" role="alert"></p>
+    <p id="library-message" role="status" hidden></p></div><div id="library-results">${libraryResults()}</div>`,'Decks',true);
+}
+function modeInfo() {
+  const form = document.querySelector('#setup-form');
+  if (!form) return;
+  const mode = form.elements.mode.value;
+  form.elements.prep.readOnly = mode === 'speed';
+  document.querySelector('#mode-info').textContent = {
+    classic:'One actor, one premise, and one genre per writer.',
+    double:'Two actors, one premise, and one genre per writer.',
+    twist:'A second premise for each writer appears halfway through prep. Skipping prep lets you reveal it manually.',
+    mashup:'One actor, one premise, and two genres per writer.',
+    speed:'Prep is fixed at 30 seconds.',
+    chaos:'Two actors, two premises, and two genres per writer.'
+  }[mode];
+}
+function render(focus = true) {
+  document.body.classList.toggle('presentation',view === 'game' && game.settings.presentation);
+  app.innerHTML = ({home:homeView,setup:setupView,rules:rulesView,library:libraryView,game:gameView})[view]();
+  modeInfo();
+  updateTimer();
+  if (focus) app.querySelector('h1').focus();
+}
+function updateTimer() {
+  const element = document.querySelector('#timer-value');
+  if (!element || !game?.timer) return;
+  const timer = game.timer;
+  const left = remaining(timer);
+  const running = timer.deadline !== null && left > 0;
+  const status = left === 0 ? 'Time is up.' : running ? 'Timer running.' : left === timer.duration ? 'Timer ready.' : 'Timer paused.';
+  element.textContent = timeText(left);
+  const statusElement = document.querySelector('#timer-status');
+  if (statusElement.textContent !== status) statusElement.textContent = status;
+  const clock = document.querySelector('#clock-button');
+  const startLabel = game.phase === 'pitch' ? 'Start pitch timer' : 'Start timer';
+  const label = running ? 'Pause timer' : left === timer.duration ? startLabel : 'Resume timer';
+  if (clock.textContent !== label) clock.textContent = label;
+  clock.disabled = left === 0;
+  if (game.phase === 'prep' && game.settings.mode === 'twist' && !game.twist) {
+    const manual = left === 0 && timer.deadline === null;
+    if (timer.deadline !== null && left <= timer.duration / 2) {
+      game.twist = true;
+      persist();
+      const focusId = document.activeElement.id;
+      render(false);
+      if (focusId) document.getElementById(focusId)?.focus();
+      document.querySelector('#timer-status').textContent = 'Plot twist revealed.';
+      return;
+    }
+    document.querySelector('#twist-button').hidden = !manual;
+    document.querySelector('#begin-pitches').disabled = manual;
+  }
+}
+let returnView = 'home';
+function navigate(destination) {
+  if (view === 'game' && game?.phase === 'reveal' && destination !== 'game') {
+    game.phase = 'handoff';
+    persist();
+  }
+  view = destination;
+  render();
+}
+function confirmAction(title,message,label,action) {
+  dialog.innerHTML = `<form method="dialog"><h2 id="dialog-title">${title}</h2><p>${message}</p>
+    <div class="actions"><button class="btn" value="cancel" autofocus>Cancel</button><button class="btn danger" value="yes">${label}</button></div></form>`;
+  dialog.returnValue = '';
+  dialog.addEventListener('close',() => { if (dialog.returnValue === 'yes') action(); },{once:true});
+  dialog.showModal();
+}
+function getSetup() {
+  const form = document.querySelector('#setup-form');
+  const data = new FormData(form);
+  setup.names = data.getAll('player');
+  setup.settings = Object.fromEntries(Object.keys(defaults).map(key => [key,typeof defaults[key] === 'boolean' ?
+    data.has(key) : typeof defaults[key] === 'number' ? (data.get(key) === '' ? '' : Number(data.get(key))) : data.get(key)]));
+}
+function launch(players,settings,existingCards) {
+  const cards = existingCards ?? eligible(settings);
+  const missing = types.flatMap((type,index) => {
+    const count = cards.filter(card => card.type === type).length;
+    const needed = (players.length - 1) * modes[settings.mode].counts[index];
+    return count < needed ? [`${titleCase(type)}: ${needed} needed, ${count} available`] : [];
+  });
+  if (missing.length) {
+    document.querySelector('#setup-error').textContent = `This game needs more enabled cards. ${missing.join('. ')}.`;
+    return;
+  }
+  game = newGame(players,settings,cards);
+  persist();
+  navigate('game');
+}
+function beginPitch() {
+  game.phase = 'pitch';
+  game.timer = freshTimer(game.settings.pitch);
+}
+function commitLibrary(next,message,refresh=true) {
+  custom = validateLibrary(next);
+  const saved = store(libraryKey,custom);
+  if (refresh) render(false);
+  const alert = document.querySelector('#library-message');
+  alert.hidden = false;
+  alert.textContent = saved ? message : `${message} Changes could not be saved to browser storage.`;
+}
+function putCard(card) {
+  return {...custom,cards:[...custom.cards.filter(item => item.id !== card.id),card],hidden:custom.hidden.filter(id => id !== card.id)};
+}
+function cardEditor(card) {
+  dialog.innerHTML = `<form id="card-form"><h2 id="dialog-title">${card ? 'Edit card' : 'Add card'}</h2>
+    <label class="field">Deck<select name="type" ${card ? 'disabled' : ''}>${types.map(type => `<option value="${type}" ${type === card?.type ? 'selected' : ''}>${titleCase(type)}</option>`).join('')}</select></label>
+    <p><label class="field">Card text<input name="label" required maxlength="240" value="${escape(card?.label)}" autofocus></label></p>
+    <p><label class="field">Category or description<input name="detail" maxlength="100" value="${escape(card?.detail)}"></label></p>
+    <label class="check"><input type="checkbox" name="mature" ${card?.mature ? 'checked' : ''}> Exclude in Family games</label>
+    <p class="error" id="card-error" role="alert"></p>
+    <div class="actions"><button class="btn primary">Save card</button>${btn('Cancel','close-dialog')}
+    ${card ? btn('Delete card','delete-card','danger',`data-id="${card.id}"`) : ''}</div></form>`;
+  dialog.querySelector('form').dataset.id = card?.id ?? '';
+  dialog.showModal();
+}
+async function importLibrary(file) {
+  if (!file) return;
+  try {
+    if (file.size > 1500000) throw Error('The library file must be smaller than 1.5 MB.');
+    let data;
+    try { data = JSON.parse(await file.text()); }
+    catch { throw Error('The file could not be read as JSON.'); }
+    const next = validateLibrary(data);
+    if (view !== 'library') return;
+    confirmAction('Import library?','This replaces your current card edits and custom cards.','Import library',() => commitLibrary(next,'Library imported.'));
+  } catch (error) {
+    const target = document.querySelector('#library-error');
+    if (target) target.textContent = error.message;
+  }
+}
+document.addEventListener('click',event => {
+  const button = event.target.closest('[data-act]');
+  if (!button) return;
+  const act = button.dataset.act;
+  if (act === 'home') {
+    if (view === 'game' && game.phase !== 'winner') {
+      confirmAction('Return home?','Your progress will be available from Resume Game.','Return home',() => navigate('home'));
+    } else navigate('home');
+    return;
+  }
+  if (act === 'rules' || act === 'library') {
+    if (!['rules','library'].includes(view)) returnView = view;
+    if (view === 'setup') getSetup();
+    navigate(act);
+    return;
+  }
+  if (act === 'back') {
+    navigate(view === 'setup' ? 'home' : returnView === 'game' && !game ? 'home' : returnView);
+    return;
+  }
+  if (act === 'new') {
+    setup = {names:['','',''],settings:{...defaults}};
+    navigate('setup');
+    return;
+  }
+  if (act === 'resume' && game) { navigate('game'); return; }
+  if (act === 'add-player' || act === 'remove-player') {
+    getSetup();
+    if (act === 'add-player' && setup.names.length < 12) setup.names.push('');
+    if (act === 'remove-player' && setup.names.length > 3) setup.names.pop();
+    render(false);
+    const inputs = app.querySelectorAll('[name="player"]');
+    inputs[inputs.length - 1].focus();
+    return;
+  }
+  if (view === 'library') {
+    const card = libraryCards().find(item => item.id === button.dataset.id);
+    if (act === 'add-card' || act === 'edit-card') cardEditor(card);
+    if (act === 'close-dialog') dialog.close();
+    if (act === 'toggle-card' && card) {
+      try {
+        commitLibrary(putCard({...card,enabled:!card.enabled}),card.enabled ? 'Card disabled.' : 'Card enabled.');
+        app.querySelector(`[data-act="toggle-card"][data-id="${card.id}"]`)?.focus();
+      } catch (error) { document.querySelector('#library-error').textContent = error.message; }
+    }
+    if (act === 'delete-card' && card) {
+      const hidden = seedCards.some(seed => seed.id === card.id) ? [...custom.hidden,card.id] : custom.hidden;
+      dialog.addEventListener('close',() => confirmAction('Delete card?',`Delete “${escape(card.label)}” from the library?`,'Delete card',() =>
+        commitLibrary({...custom,hidden,cards:custom.cards.filter(item => item.id !== card.id)},'Card deleted.')),{once:true});
+      dialog.close();
+    }
+    if (act === 'restore-library') confirmAction('Restore defaults?','This removes all customisations and restores the original decks.','Restore defaults',() =>
+      commitLibrary({version:1,cards:[],hidden:[]},'Default decks restored.'));
+    if (act === 'import') {
+      const input = document.querySelector('#library-file');
+      input.value = '';
+      input.click();
+    }
+    if (act === 'export') {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(custom,null,2)],{type:'application/json'}));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'christmas-movie-pitch-library.json';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url),1000);
+    }
+    return;
+  }
+  if (view !== 'game' || !game) return;
+  const phase = game.phase;
+  const timer = game.timer;
+  const pitch = activePitch();
+  if (act === 'restart') {
+    confirmAction('Restart game?','All scores and progress in this game will be cleared.','Restart game',() =>
+      launch(game.players.map(player => player.name),game.settings,game.cards));
+    return;
+  }
+  if (act === 'exit') {
+    const exit = () => { game = null; persist(); navigate('home'); };
+    if (phase === 'winner') exit();
+    else confirmAction('Exit game?','This will clear your saved game and return you home.','Exit game',exit);
+    return;
+  }
+  if (act === 'replay' && phase === 'winner') {
+    launch(game.players.map(player => player.name),game.settings,game.cards);
+    return;
+  }
+  if (act === 'reveal' && phase === 'handoff') game.phase = 'reveal';
+  else if (act === 'confirm-cards' && phase === 'reveal') {
+    if (game.cursor < writers(game).length - 1) { game.cursor++; game.phase = 'handoff'; }
+    else {
+      game.phase = 'prep';
+      game.cursor = 0;
+      game.timer = freshTimer(game.settings.mode === 'speed' ? 30 : game.settings.prep);
+    }
+  } else if (act === 'redraw' && phase === 'reveal' && pitch.redraws < game.settings.redraw) {
+    const type = document.querySelector('#redraw-type').value;
+    const deck = game.decks[type];
+    const replacement = draw(deck);
+    if (replacement === null) {
+      document.querySelector('#game-error').textContent = 'There are no spare cards in this deck.';
+      return;
+    }
+    deck.discard.push(pitch.cards[type][0]);
+    pitch.cards[type][0] = replacement;
+    pitch.redraws++;
+  } else if (timer && ['clock','reset-clock','skip-clock'].includes(act)) {
+    if (act === 'reset-clock') game.timer = freshTimer(timer.duration / 1000);
+    if (act === 'skip-clock') {
+      if (phase === 'pitch') {
+        timer.left = 0;
+        timer.deadline = null;
+      } else if (game.settings.mode !== 'twist' || game.twist) beginPitch();
+      else { timer.left = 0; timer.deadline = null; }
+    }
+    if (act === 'clock') {
+      if (timer.deadline === null && timer.left) timer.deadline = Date.now() + timer.left;
+      else if (timer.deadline !== null) { timer.left = remaining(timer); timer.deadline = null; }
+    }
+    persist();
+    if (act === 'clock' || act === 'reset-clock' || (act === 'skip-clock' && phase === 'pitch')) updateTimer();
+    else if (phase === game.phase && phase === 'prep') {
+      updateTimer();
+      document.querySelector('#twist-button')?.focus();
+    } else render();
+    return;
+  } else if (act === 'twist' && phase === 'prep' && game.settings.mode === 'twist' && remaining(timer) === 0) game.twist = true;
+  else if (act === 'begin-pitches' && phase === 'prep') {
+    if (game.settings.mode === 'twist' && !game.twist) {
+      timer.left = 0;
+      timer.deadline = null;
+      persist();
+      updateTimer();
+      document.querySelector('#twist-button').focus();
+      return;
+    }
+    beginPitch();
+  } else if (act === 'next-pitch' && phase === 'pitch') {
+    if (game.cursor + 1 < writers(game).length) { game.cursor++; beginPitch(); }
+    else { game.phase = 'vote'; game.timer = null; }
+  } else if (act === 'next-round' && phase === 'summary') nextRound(game);
+  else return;
+  persist();
+  render();
+});
+document.addEventListener('submit',event => {
+  const form = event.target;
+  if (form.id === 'setup-form') {
+    event.preventDefault();
+    getSetup();
+    const names = setup.names.map(name => name.trim());
+    if (names.some(name => !name) || new Set(names.map(nameKey)).size !== names.length) {
+      document.querySelector('#setup-error').textContent = 'Enter a different, nonblank name for every player.';
+      return;
+    }
+    const settings = {...setup.settings};
+    if (settings.mode === 'speed' && !integer(settings.prep,0,3600)) settings.prep = defaults.prep;
+    if (!validSettings(settings)) {
+      document.querySelector('#setup-error').textContent = 'Check the game settings and try again.';
+      return;
+    }
+    const start = () => launch(names,settings);
+    if (game && game.phase !== 'winner') confirmAction('Replace saved game?','Starting a new game will clear progress in the current one.','Start new game',start);
+    else start();
+  } else if (form.id === 'vote-form') {
+    event.preventDefault();
+    const choice = new FormData(form).get('winner');
+    if (choice === null) return;
+    scoreRound(game,Number(choice));
+    persist();
+    render();
+  } else if (form.id === 'card-form') {
+    event.preventDefault();
+    const previous = libraryCards().find(card => card.id === form.dataset.id);
+    const data = new FormData(form);
+    const id = previous?.id ?? `custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    const card = {id,type:previous?.type ?? data.get('type'),label:data.get('label').trim(),detail:data.get('detail').trim(),
+      mature:data.has('mature'),enabled:previous?.enabled ?? true};
+    try {
+      if (!card.label) throw Error('Enter a card label.');
+      commitLibrary(putCard(card),'Card saved.');
+      dialog.close();
+      app.querySelector(`[data-act="edit-card"][data-id="${id}"]`)?.focus();
+    } catch (error) { document.querySelector('#card-error').textContent = error.message; }
+  }
+});
+document.addEventListener('change',event => {
+  if (event.target.name === 'mode') modeInfo();
+  if (event.target.id === 'library-type') {
+    libraryFilter.type = event.target.value;
+    document.querySelector('#library-results').innerHTML = libraryResults();
+  }
+  if (event.target.id === 'library-file') importLibrary(event.target.files[0]);
+});
+document.addEventListener('input',event => {
+  if (event.target.id === 'library-search') {
+    libraryFilter.text = event.target.value;
+    document.querySelector('#library-results').innerHTML = libraryResults();
+  }
+});
+render(false);
+setInterval(updateTimer,200);
+</script>
+</body>
+</html>
