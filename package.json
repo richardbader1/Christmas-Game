@@ -1,0 +1,14 @@
+{
+  "name": "christmas-movie-pitch",
+  "private": true,
+  "scripts": {
+    "start": "node server.cjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "qrcode-generator": "2.0.4"
+  }
+}

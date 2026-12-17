@@ -113,7 +113,20 @@ textarea {min-height:75px; resize:vertical}
 .scores li,.choice {display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding:12px 14px; border:1px solid var(--line); border-radius:8px}
 .choice {display:grid; grid-template-columns:auto minmax(0,1fr); min-height:48px; justify-content:stretch; overflow-wrap:anywhere; cursor:pointer}
 .choice input {width:19px; height:19px; margin:0; accent-color:var(--gold)}
-.score {color:#f2cc83; font-weight:800}
+.score,.room-code {color:#f2cc83; font-weight:800}
+.room-code {font:750 clamp(2rem,7vw,3.2rem)/1 system-ui,sans-serif; letter-spacing:.12em; margin-block:8px 14px}
+.room-invite {display:grid; grid-template-columns:minmax(0,1fr) auto; gap:18px; align-items:center}
+.room-qr {width:130px; height:130px; border-radius:8px; background:white}
+.room-session {display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:14px}
+.room-session .actions,.room-settings .actions {margin-top:8px}
+.room-roster {list-style:none; padding:0; display:grid; gap:8px; margin:0}
+.room-roster li {display:flex; justify-content:space-between; gap:7px 12px; flex-wrap:wrap; align-items:center; padding:9px 12px; border:1px solid var(--line); border-radius:8px; overflow-wrap:anywhere}
+.room-roster li span {min-width:0}
+.room-roster .current {border-color:var(--gold)}
+.room-badge {font-size:.75rem; font-weight:750; color:#f4cf86}
+.room-connection {color:#ffc6a9}
+.room-applied {margin-top:10px}
+@media(max-width:440px) {.room-invite {grid-template-columns:minmax(0,1fr)}}
 .choices {margin-bottom:16px}
 .rules {padding-left:1.5em; line-height:1.6}
 .library-controls {display:grid; grid-template-columns:2fr 1fr; gap:12px; margin-bottom:14px}
@@ -156,6 +169,7 @@ dialog h2 {margin-top:0}
 <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
 <script>
 'use strict';
+// SHARED:DECKS
 const seeds = {
   "actor": [
     {"id":"actor-001","type":"actor","label":"Adam Sandler","detail":"","mature":false,"enabled":true},
@@ -347,12 +361,14 @@ const modes = {
 const rotations = {sequential:'Sequential', random:'Random', fixed:'Fixed Producer', manual:'Manual selection'};
 const defaults = {target:5, prep:300, pitch:90, mode:'classic', content:'standard', redraw:0, overview:false, presentation:false,
   rotation:'sequential', host:0, initialProducer:-1};
+// END SHARED:DECKS
 const gameKey = 'christmas-movie-pitch.game';
 const libraryKey = 'christmas-movie-pitch.library';
 const app = document.querySelector('#app');
 const dialog = document.querySelector('#dialog');
 const escape = value => String(value ?? '').replace(/[&<>"']/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[character]);
 const titleCase = value => value[0].toUpperCase() + value.slice(1);
+// SHARED:UTILITIES
 const integer = (value,min,max) => Number.isInteger(value) && value >= min && value <= max;
 const nameKey = name => name.normalize('NFKC').toLowerCase();
 const textWithin = (value,max) => typeof value === 'string' && value.length <= max;
@@ -366,6 +382,7 @@ const shuffled = items => {
   }
   return copy;
 };
+// END SHARED:UTILITIES
 function read(key) {
   try { return JSON.parse(localStorage.getItem(key)); }
   catch { return null; }
@@ -401,9 +418,11 @@ function libraryCards() {
   return [...seedCards.filter(card => !edits.has(card.id) && !custom.hidden.includes(card.id)), ...custom.cards];
 }
 const eligible = settings => libraryCards().filter(card => card.enabled && (settings.content === 'standard' || !card.mature));
+// SHARED:RULES
 const freshTimer = seconds => ({duration:seconds * 1000, left:seconds * 1000, deadline:null});
 const remaining = (timer, now = Date.now()) => timer.deadline === null ? timer.left : Math.max(0,timer.deadline - now);
 const writers = game => game.pitches;
+const cardCounts = settings => settings.cardCounts ?? modes[settings.mode].counts;
 function draw(deck) {
   if (!deck.draw.length) {
     deck.draw = shuffled(deck.discard);
@@ -412,7 +431,7 @@ function draw(deck) {
   return deck.draw.pop() ?? null;
 }
 function prepareRound(game) {
-  const counts = modes[game.settings.mode].counts;
+  const counts = cardCounts(game.settings);
   game.pitches = game.players.flatMap((player,index) => index === game.producer ? [] : [{player:index,
     cards:Object.fromEntries(types.map((type,i) => [type,Array.from({length:counts[i]}, () => draw(game.decks[type]))])),
     redraws:0
@@ -433,20 +452,22 @@ function newGame(players, settings, cards) {
   prepareRound(game);
   return game;
 }
+function rotationCandidates(participants,history,producer) {
+  const unserved = participants.filter(player => !history.includes(player));
+  return unserved.length ? unserved : participants.filter(player => player !== producer);
+}
+function rotationChoice(rotation,order,candidates,producer,canStay = true) {
+  if (rotation === 'manual' || (rotation !== 'fixed' && !candidates.length)) return null;
+  if (rotation === 'fixed' && canStay) return producer;
+  if (rotation === 'random') return candidates[Math.floor(Math.random() * candidates.length)] ?? null;
+  const index = order.indexOf(producer);
+  return [...order.slice(index + 1),...order.slice(0,index)].find(player => candidates.includes(player)) ?? null;
+}
 function eligibleProducers(game) {
-  const served = game.producerHistory.length === game.players.length ? [game.producer] : game.producerHistory;
-  return game.players.map((_,index) => index).filter(index => !served.includes(index));
+  return rotationCandidates(game.players.map((_,index) => index),game.producerHistory,game.producer);
 }
 function automaticProducer(game) {
-  switch (game.settings.rotation) {
-    case 'sequential': return (game.producer + 1) % game.players.length;
-    case 'random': {
-      const candidates = eligibleProducers(game);
-      return candidates[Math.floor(Math.random() * candidates.length)];
-    }
-    case 'fixed': return game.producer;
-    default: return null;
-  }
+  return rotationChoice(game.settings.rotation,game.players.map((_,index) => index),eligibleProducers(game),game.producer);
 }
 function nextRound(game, selection = null) {
   if (game.phase !== 'summary') return false;
@@ -487,6 +508,7 @@ const validSettings = (value,playerCount) => object(value) && integer(value.targ
   && integer(value.pitch,0,1800) && integer(value.redraw,0,3) && own(modes,value.mode)
   && ['standard','family'].includes(value.content) && typeof value.overview === 'boolean' && typeof value.presentation === 'boolean'
   && own(rotations,value.rotation) && integer(value.host,0,playerCount - 1) && integer(value.initialProducer,-1,playerCount - 1);
+// END SHARED:RULES
 function migrateSave(game) {
   if (!object(game) || game.version !== 1) return game;
   const count = game.players?.length;
@@ -566,7 +588,10 @@ function homeView() {
     <p class="eyebrow">The holiday party game</p>
     <h1 id="home-title" tabindex="-1">Christmas<em>Movie Pitch</em></h1>
     <p>Cast a star, spin a festive story, and pitch the Christmas movie only you could make.</p>
-    <div class="actions">${btn('Create Local Game <span aria-hidden="true">→</span>','new','primary')}${game ? btn('Resume Game','resume') : ''}${btn('How to Play','rules')}</div>
+    <div class="actions">${btn('Create Local Game <span aria-hidden="true">→</span>','new','primary')}
+      <button type="button" class="btn" data-online="host">Host Online Game</button>
+      <button type="button" class="btn" data-online="join">Join Online Game</button>
+      ${game ? btn('Resume Game','resume') : ''}${btn('How to Play','rules')}</div>
     <div class="hero-meta"><span>3–12 players</span><span>Pass and play</span></div>
   </div><div class="art" aria-hidden="true"><div class="orbit"></div><span class="art-star">✧</span><span class="art-star other">✦</span>
     <div class="ticket two">ADMIT ONE</div><div class="ticket one">HOLIDAY SHOW</div>
@@ -749,7 +774,7 @@ function modeInfo() {
 }
 function render(focus = true) {
   document.body.classList.toggle('presentation',view === 'game' && game.settings.presentation);
-  app.innerHTML = ({home:homeView,setup:setupView,rules:rulesView,library:libraryView,game:gameView})[view]();
+  app.innerHTML = ({home:homeView,setup:setupView,rules:rulesView,library:libraryView,game:gameView,online:() => window.ChristmasRooms.markup()})[view]();
   modeInfo();
   updateTimer();
   if (focus) app.querySelector('h1').focus();
@@ -796,9 +821,13 @@ function navigate(destination) {
 function confirmAction(title,message,label,action) {
   dialog.innerHTML = `<form method="dialog"><h2 id="dialog-title">${title}</h2><p>${message}</p>
     <div class="actions"><button class="btn" value="cancel" autofocus>Cancel</button><button class="btn danger" value="yes">${label}</button></div></form>`;
-  dialog.returnValue = '';
-  dialog.addEventListener('close',() => { if (dialog.returnValue === 'yes') action(); },{once:true});
-  dialog.showModal();
+  dialog.querySelector('form').addEventListener('submit',event => {
+    event.preventDefault();
+    dialog.close();
+    if (event.submitter?.value === 'yes') action();
+  });
+  if (dialog.open) dialog.querySelector('[autofocus]').focus();
+  else dialog.showModal();
 }
 function getSetup() {
   const form = document.querySelector('#setup-form');
@@ -869,6 +898,7 @@ document.addEventListener('click',event => {
   if (!button) return;
   const act = button.dataset.act;
   if (act === 'home') {
+    if (view === 'online') window.ChristmasRooms.leaveUrl();
     if (view === 'game' && game.phase !== 'winner') {
       confirmAction('Return home?','Your progress will be available from Resume Game.','Return home',() => navigate('home'));
     } else navigate('home');
@@ -913,9 +943,8 @@ document.addEventListener('click',event => {
     }
     if (act === 'delete-card' && card) {
       const hidden = seedCards.some(seed => seed.id === card.id) ? [...custom.hidden,card.id] : custom.hidden;
-      dialog.addEventListener('close',() => confirmAction('Delete card?',`Delete “${escape(card.label)}” from the library?`,'Delete card',() =>
-        commitLibrary({...custom,hidden,cards:custom.cards.filter(item => item.id !== card.id)},'Card deleted.')),{once:true});
-      dialog.close();
+      confirmAction('Delete card?',`Delete “${escape(card.label)}” from the library?`,'Delete card',() =>
+        commitLibrary({...custom,hidden,cards:custom.cards.filter(item => item.id !== card.id)},'Card deleted.'));
     }
     if (act === 'restore-library') confirmAction('Restore defaults?','This removes all customisations and restores the original decks.','Restore defaults',() =>
       commitLibrary({version:1,cards:[],hidden:[]},'Default decks restored.'));
@@ -1096,5 +1125,6 @@ document.addEventListener('input',event => {
 render(false);
 setInterval(updateTimer,200);
 </script>
+<script src="online.js"></script>
 </body>
 </html>
